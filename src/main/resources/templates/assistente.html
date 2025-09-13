@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestio - Resumo</title>
+    <link rel="shortcut icon" th:href="@{/assets/img/bGestio.png}" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+	<link rel="stylesheet" th:href="@{/assets/css/global.css}">
+    <style>
+        /* Em construção*/ 
+		
+		.em-construcao-container { 
+			margin: auto; 
+			display: flex; 
+			align-items: center; 
+			justify-content: center; 
+		} 
+		
+		.em-construcao-box { 
+			text-align: center; 
+			background: #ffffff; 
+			padding: 40px 30px; 
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); 
+			max-width: 500px; width: 100%; 
+		} 
+		
+		.em-construcao-box .emoji { 
+			font-size: 48px; 
+			animation: bounce 1.5s infinite; 
+		} 
+		
+		.em-construcao-box h1 { 
+			font-size: 24px; 
+			color: #333; 
+			margin-top: 15px; 
+		} 
+		
+		.em-construcao-box p {
+		  color: #666;
+		  margin: 10px 0 20px;
+		  font-size: 16px;
+		}
+		
+		.loader {
+		  border: 4px solid #e0e0e0;
+		  border-top: 4px solid #7d97c3;
+		  border-radius: 50%;
+		  width: 36px;
+		  height: 36px;
+		  margin: 0 auto;
+		  animation: spin 1s linear infinite;
+		}
+		
+		@keyframes spin {
+		  0% {
+		    transform: rotate(0deg);
+		  }
+		  100% {
+		    transform: rotate(360deg);
+		  }
+		}
+		
+		@keyframes bounce {
+		  0%,
+		  100% {
+		    transform: translateY(0);
+		  }
+		  50% {
+		    transform: translateY(-10px);
+		  }
+		}
+    </style>
+</head>
+
+<body>
+	<header class="header">
+        <div>
+            <img id="logo" th:src="@{/assets/img/bGestio.png}" alt="Logo" />
+            <h1>Gestio</h1>
+        </div>
+        <nav>
+            <th:block th:if="${carteiraSessao != null}">
+                <button id="btnCarteira">
+                    <span th:text="${carteiraSessao.nome}">Nome da Carteira</span>
+                    <i class="fa fa-chevron-down" id="iconeCarteira" style="color: #000000; margin-left: 4px"></i>
+                </button>
+            </th:block>
+            <th:block th:if="${carteiraSessao == null}">
+                <p>Não há<br /><strong>CARTEIRA</strong></p>
+            </th:block>
+            <button id="btnMenu"><i class="fa-solid fa-bars"></i></button>
+            <img th:src="@{/assets/img/perfil-placeholder.png}" id="imgPerfil" alt="Perfil" />
+        </nav>
+        <div id="menu">
+            <a th:href="@{/perfil}"><button>Meu Perfil</button></a>
+            <a th:href="@{/configuracoes}"><button>Configurações</button></a>
+            <a th:href="@{/assistente}"><button>Ia Assistente</button></a>
+            <a th:href="@{/logout}"><button>Sair</button></a>
+        </div>
+        <div id="carteira">
+            <div class="carteira-box">
+                <th:block th:if="${carteiras != null and !carteiras.isEmpty()}">
+                    <div th:each="c : ${carteiras}" class="carteira-item" th:data-id="${c.id}">
+                        <span th:text="${c.nome}">Carteira Pessoal</span>
+                        <a th:href="@{'/editarcarteira/' + ${c.id}}" class="opcoes" onclick="event.stopPropagation();">⋮</a>
+                    </div>
+                </th:block>
+                <th:block th:if="${carteiras == null or carteiras.isEmpty()}">
+                    <p>Sem carteiras disponíveis.</p>
+                </th:block>
+                <button id="btnNovaCarteira" class="botao-add-carteira">
+                    <i class="fa-solid fa-circle-plus" style="color: #b4c5e4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="tela">
+            <aside class="navegacaoLateral">
+                <a href="#" th:href="@{/resumo}">Resumo</a>
+                <a href="#" th:href="@{/movimentacoes}">Movimentações</a>
+                <a href="#" th:href="@{/dividas}">Dívidas</a>
+                <a href="#" th:href="@{/investimentos}">Investimentos</a>
+                <a href="#" th:href="@{/objetivos}">Objetivos</a>
+                <a href="#" th:href="@{/assistente} " class="active">Assistente IA</a>
+            </aside>
+
+            <th:block th:if="${carteiraSessao == null}">
+                <section class="painel" style="width: 100%;">
+                    <p>
+                        Organize suas finanças de forma inteligente! Crie sua carteira agora e
+                        tenha controle total sobre suas receitas, despesas, investimentos e
+                        metas financeiras.
+                    </p>
+                    <a th:href="@{/criarcarteira}">
+                        <button>Criar uma carteira</button>
+                    </a>
+                </section>
+            </th:block>
+
+			<th:block th:if="${carteiraSessao != null}">
+                <div class="em-construcao-container">
+                    <div class="em-construcao-box">
+                        <div class="emoji">🤖</div>
+                        <h1>Assistente IA em Construção</h1>
+                        <p>Estamos trabalhando para trazer uma poderosa IA para te ajudar a gerenciar suas finanças. Volte em breve!</p>
+                        <div class="loader"></div>
+                    </div>
+                </div>
+            </th:block>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const btnMenu = document.getElementById("btnMenu");
+            const imgPerfil = document.getElementById("imgPerfil");
+            const menu = document.getElementById("menu");
+
+            function toggleMenu(event) {
+                event.stopPropagation();
+                menu.classList.toggle("aberto");
+            }
+
+            btnMenu.addEventListener("click", toggleMenu);
+            imgPerfil.addEventListener("click", toggleMenu);
+
+            const btnCarteira = document.getElementById("btnCarteira");
+            const modalCarteira = document.getElementById("carteira");
+            const iconeCarteira = document.getElementById("iconeCarteira");
+
+            if (btnCarteira) {
+                btnCarteira.addEventListener("click", (event) => {
+                    event.stopPropagation();
+                    const isAberto = modalCarteira.style.display === "block";
+                    modalCarteira.style.display = isAberto ? "none" : "block";
+                    if (iconeCarteira) {
+                        iconeCarteira.classList.toggle("fa-chevron-down", isAberto);
+                        iconeCarteira.classList.toggle("fa-chevron-up", !isAberto);
+                    }
+                });
+            }
+
+            const btnNovaCarteira = document.getElementById("btnNovaCarteira");
+            if (btnNovaCarteira) {
+                btnNovaCarteira.addEventListener("click", () => {
+                    window.location.href = '/criarcarteira';
+                });
+            }
+
+            // Fechar menus ao clicar fora
+            document.addEventListener("click", (event) => {
+                if (menu.classList.contains("aberto") && !menu.contains(event.target) && event.target !== btnMenu && event.target !== imgPerfil) {
+                    menu.classList.remove("aberto");
+                }
+                if (modalCarteira && modalCarteira.style.display === "block" && !modalCarteira.contains(event.target) && event.target !== btnCarteira) {
+                    modalCarteira.style.display = "none";
+                    if (iconeCarteira) {
+                        iconeCarteira.classList.add("fa-chevron-down");
+                        iconeCarteira.classList.remove("fa-chevron-up");
+                    }
+                }
+            });
+
+            // Lógica para marcar o link ativo na navegação lateral
+            const path = window.location.pathname;
+            const navLinks = document.querySelectorAll('.navegacaoLateral a');
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === path) {
+                    link.classList.add('active');
+                }
+            });
+
+            // --- CORREÇÃO: Lógica para selecionar a carteira ---
+            const carteiraItems = document.querySelectorAll('#carteira .carteira-item');
+            carteiraItems.forEach(item => {
+                item.addEventListener('click', async () => {
+                    const carteiraId = item.dataset.id;
+                    if (!carteiraId) return;
+
+                    try {
+                        const response = await fetch(`/gestioapi/usuarios/selecionar-carteira/${carteiraId}`, {
+                            method: 'POST'
+                        });
+
+                        if (response.ok) {
+                            // Recarrega a página para refletir a mudança da carteira ativa
+                            window.location.reload();
+                        } else {
+                            console.error('Falha ao selecionar a carteira. Status:', response.status);
+                            alert('Não foi possível selecionar a carteira. Tente novamente.');
+                        }
+                    } catch (error) {
+                        console.error('Erro de conexão:', error);
+                        alert('Erro de conexão ao tentar selecionar a carteira.');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+

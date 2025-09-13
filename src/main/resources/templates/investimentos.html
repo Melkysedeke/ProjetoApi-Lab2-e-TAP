@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestio - Investimentos</title>
+    <link rel="shortcut icon" th:href="@{/assets/img/bGestio.png}" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" th:href="@{/assets/css/global.css}">
+    <style>
+        /* Estilos específicos da página de Investimentos (antigos) */
+        .secao-investimentos {
+            margin: 20px 32px 20px;
+            width: 100%;
+            height: fit-content;
+            background: #ffffff;
+            border: 1px solid #858585;
+            font-family: Arial, sans-serif;
+        }
+
+        .topo-investimentos {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            border-bottom: 1px solid #858585;
+        }
+
+        .topo-investimentos h2 {
+            margin: 0;
+            font-size: 18px;
+            color: #000000;
+        }
+
+        .header-topo {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .btn-nova {
+            background-color: #b4c5e4;
+            border: none;
+            color: #ffffff;
+            font-weight: bold;
+            width: 133px;
+            height: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all .2s ease;
+        }
+
+        .btn-nova:hover {
+            background-color: #94a8ce;
+        }
+
+        .conteudo {
+            font-size: 30px;
+            color: #000000;
+            text-align: center;
+        }
+
+        .nenhum-investimento {
+            margin: 10px 0;
+        }
+
+        .tabela-investimentos {
+            border-collapse: collapse;
+            width: 100%;
+            table-layout: fixed;
+            text-align: center;
+        }
+
+        .tabela-investimentos>thead {
+            background: var(--cor001);
+            border-spacing: 0px;
+            height: 30px;
+            width: auto;
+        }
+
+        .tabela-investimentos thead th {
+            font-size: 15px;
+            width: auto;
+        }
+
+        .tabela-investimentos tbody tr {
+            height: 30px;
+            border-bottom: 1px solid rgba(133, 133, 133, 0.5);
+        }
+
+        .tabela-investimentos tbody td {
+            font-size: 12px;
+            width: auto;
+        }
+
+        .tabela-investimentos button {
+            width: 50px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .tabela-investimentos .cardEditar {
+            background-color: var(--cor001);
+            color: white;
+            border: none;
+            transition: all .2s ease;
+        }
+
+        .tabela-investimentos .cardEditar:hover {
+            background-color: var(--hcor001);
+        }
+
+        .tabela-investimentos .cardDeletar {
+            background-color: white;
+            border: 1px solid #858585;
+            color: #858585;
+            transition: all .2s ease;
+        }
+
+        .tabela-investimentos .cardDeletar:hover {
+            background-color: #858585;
+            color: white;
+        }
+
+        /* Modal Overlay */
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.visivel {
+            display: flex;
+        }
+
+        .modal-content {
+            margin: auto;
+            background-color: #fff;
+            padding: 24px 20px;
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .titulo-form {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .botoes-tipo {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 32px 0;
+        }
+
+        .botao-tipo {
+            flex: 1;
+            height: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border: 1px solid #858585;
+            background-color: #fff;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            color: #858585;
+        }
+
+        input[type="radio"]:checked+.botao-tipo {
+            background-color: var(--cor001);
+            color: white;
+            border: 1px solid var(--cor001);
+        }
+
+        .label-input {
+            font-size: 12px;
+            color: var(--cor001);
+            margin-top: 1rem;
+            display: block;
+        }
+
+        .input-texto {
+            width: 100%;
+            padding: 0 10px;
+            margin-top: 0.3rem;
+            border: 1px solid var(--cor001);
+            background-color: white;
+            height: 30px;
+        }
+
+        /* === Linha dupla para data e categoria === */
+        .linha-dupla {
+            display: flex;
+            gap: 10px;
+            margin-top: 1rem;
+        }
+
+        .campo {
+            flex: 1;
+        }
+
+        /* === Botões de ação === */
+        .botoes-acoes {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            gap: 10px;
+            height: 30px;
+        }
+
+        .botao {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all .3s ease;
+        }
+
+        .salvar {
+            background-color: var(--cor001);
+            color: white;
+        }
+
+        .salvar:hover {
+            background-color: #94A8CE;
+        }
+
+        .cancelar {
+            background-color: white;
+            color: #858585;
+            border: 1px solid #858585;
+        }
+
+        .cancelar:hover {
+            background-color: #858585;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div>
+            <img id="logo" th:src="@{/assets/img/bGestio.png}" alt="Logo" />
+            <h1>Gestio</h1>
+        </div>
+        <nav>
+            <th:block th:if="${carteiraSessao != null}">
+                <button id="btnCarteira">
+                    <span th:text="${carteiraSessao.nome}">Nome da Carteira</span>
+                    <i class="fa fa-chevron-down" id="iconeCarteira"></i>
+                </button>
+            </th:block>
+            <th:block th:if="${carteiraSessao == null}">
+                <p>Não há<br /><strong>CARTEIRA</strong></p>
+            </th:block>
+            <button id="btnMenu"><i class="fa-solid fa-bars"></i></button>
+            <img th:src="@{/assets/img/perfil-placeholder.png}" id="imgPerfil" alt="Perfil" />
+        </nav>
+        <div id="menu">
+            <a th:href="@{/perfil}"><button>Meu Perfil</button></a>
+            <a th:href="@{/configuracoes}"><button>Configurações</button></a>
+            <a th:href="@{/assistente}"><button>Ia Assistente</button></a>
+            <a th:href="@{/logout}"><button>Sair</button></a>
+        </div>
+        <div id="carteira">
+            <div class="carteira-box">
+                <th:block th:if="${carteiras != null and !carteiras.isEmpty()}">
+                    <div th:each="c : ${carteiras}" class="carteira-item" th:data-id="${c.id}">
+                        <span th:text="${c.nome}">Carteira Pessoal</span>
+                        <a th:href="@{'/editarcarteira/' + ${c.id}}" class="opcoes"
+                            onclick="event.stopPropagation();">⋮</a>
+                    </div>
+                </th:block>
+                <th:block th:if="${carteiras == null or carteiras.isEmpty()}">
+                    <p>Sem carteiras disponíveis.</p>
+                </th:block>
+                <button id="btnNovaCarteira" class="botao-add-carteira">
+                    <i class="fa-solid fa-circle-plus"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="tela">
+            <aside class="navegacaoLateral">
+                <a th:href="@{/resumo}">Resumo</a>
+                <a th:href="@{/movimentacoes}">Movimentações</a>
+                <a th:href="@{/dividas}">Dívidas</a>
+                <a th:href="@{/investimentos}" class="active">Investimentos</a>
+                <a th:href="@{/objetivos}">Objetivos</a>
+                <a th:href="@{/assistente}">Assistente IA</a>
+            </aside>
+
+            <th:block th:if="${carteiraSessao == null}">
+                <section class="painel" style="width: 100%;">
+                    <p>Crie ou selecione uma carteira para gerenciar seus investimentos.</p>
+                    <a th:href="@{/criarcarteira}">
+                        <button>Criar uma carteira</button>
+                    </a>
+                </section>
+            </th:block>
+
+            <th:block th:if="${carteiraSessao != null}">
+                <section class="secao-investimentos">
+                    <div class="topo-investimentos">
+                        <h2>Meus Investimentos</h2>
+                        <button class="btn-nova" onclick="abrirModalInvestimento()">Novo Investimento</button>
+                    </div>
+
+                    <div id="modalInvestimento" class="modal-overlay">
+                        <div class="modal-content">
+                            <form th:action="@{/investimento}" method="post" class="form-movimentacao">
+                                <input type="hidden" name="acao" value="criar" />
+                                <h2 class="titulo-form">Adicionar Investimento</h2>
+                                <label for="tipo" class="label-input">Tipo de Investimento</label>
+                                <select name="tipo" id="tipo" class="input-texto" required>
+                                    <option value="Ações">Ações</option>
+                                    <option value="Tesouro Direto">Tesouro Direto</option>
+                                    <option value="CDB">CDB</option>
+                                    <option value="LCI">LCI</option>
+                                    <option value="LCA">LCA</option>
+                                    <option value="Fundos Imobiliários">Fundos Imobiliários</option>
+                                    <option value="Criptomoedas">Criptomoedas</option>
+                                    <option value="Poupança">Poupança</option>
+                                    <option value="Fundos de Investimento">Fundos de Investimento</option>
+                                    <option value="Outros">Outros</option>
+                                </select>
+                                <div class="linha-dupla">
+                                    <div class="campo">
+                                        <label for="valor" class="label-input">Valor (R$)</label>
+                                        <input type="number" step="0.01" name="valor" id="valor" class="input-texto"
+                                            placeholder="Valor investido" required />
+                                    </div>
+                                    <div class="campo">
+                                        <label for="quantidade" class="label-input">Quantidade</label>
+                                        <input type="number" step="0.0001" name="quantidade" id="quantidade"
+                                            class="input-texto" placeholder="Cotas, ações, etc." required />
+                                    </div>
+                                </div>
+                                <div class="linha-dupla">
+                                    <div class="campo">
+                                        <label for="dataCriacao" class="label-input">Data do Investimento</label>
+                                        <input type="date" name="dataCriacao" id="dataCriacao" class="input-texto"
+                                            required />
+                                    </div>
+                                    <div class="campo">
+                                        <label for="dataVencimento" class="label-input">Data de Vencimento
+                                            (opcional)</label>
+                                        <input type="date" name="dataVencimento" id="dataVencimento"
+                                            class="input-texto" />
+                                    </div>
+                                </div>
+                                <div class="botoes-acoes">
+                                    <button type="submit" class="botao salvar">Salvar</button>
+                                    <button type="button" onclick="fecharModalInvestimento()"
+                                        class="botao cancelar">Cancelar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div id="modalEditarInvestimento" class="modal-overlay">
+                        <div class="modal-content">
+                            <form th:action="@{/investimento}" method="post" class="form-movimentacao">
+                                <input type="hidden" name="acao" value="atualizar" />
+                                <input type="hidden" name="idInvestimento" id="editarIdInvestimento" />
+                                <h2 class="titulo-form">Editar Investimento</h2>
+                                <label for="editarTipo" class="label-input">Tipo de Investimento</label>
+                                <select name="tipo" id="editarTipo" class="input-texto" required>
+                                    <option value="Ações">Ações</option>
+                                    <option value="Tesouro Direto">Tesouro Direto</option>
+                                    <option value="CDB">CDB</option>
+                                    <option value="LCI">LCI</option>
+                                    <option value="LCA">LCA</option>
+                                    <option value="Fundos Imobiliários">Fundos Imobiliários</option>
+                                    <option value="Criptomoedas">Criptomoedas</option>
+                                    <option value="Poupança">Poupança</option>
+                                    <option value="Fundos de Investimento">Fundos de Investimento</option>
+                                    <option value="Outros">Outros</option>
+                                </select>
+                                <div class="linha-dupla">
+                                    <div class="campo">
+                                        <label for="editarValor" class="label-input">Valor (R$)</label>
+                                        <input type="number" step="0.01" name="valor" id="editarValor"
+                                            class="input-texto" required />
+                                    </div>
+                                    <div class="campo">
+                                        <label for="editarQuantidade" class="label-input">Quantidade</label>
+                                        <input type="number" step="0.0001" name="quantidade" id="editarQuantidade"
+                                            class="input-texto" required />
+                                    </div>
+                                </div>
+                                <div class="linha-dupla">
+                                    <div class="campo">
+                                        <label for="editarDataCriacao" class="label-input">Data do Investimento</label>
+                                        <input type="date" name="dataCriacao" id="editarDataCriacao" class="input-texto"
+                                            required />
+                                    </div>
+                                    <div class="campo">
+                                        <label for="editarDataVencimento" class="label-input">Data de Vencimento
+                                            (opcional)</label>
+                                        <input type="date" name="dataVencimento" id="editarDataVencimento"
+                                            class="input-texto" />
+                                    </div>
+                                </div>
+                                <div class="botoes-acoes">
+                                    <button type="submit" class="botao salvar">Salvar Alterações</button>
+                                    <button type="button" onclick="fecharModalEditarInvestimento()"
+                                        class="botao cancelar">Cancelar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="conteudo">
+                        <th:block th:if="${investimentos != null and not #lists.isEmpty(investimentos)}">
+                            <table class="tabela-investimentos">
+                                <thead>
+                                    <tr>
+                                        <th>Tipo</th>
+                                        <th>Valor (R$)</th>
+                                        <th>Quantidade</th>
+                                        <th>Data</th>
+                                        <th>Vencimento</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="inv : ${investimentos}">
+                                        <td th:text="${inv.tipo}">Ações</td>
+                                        <td th:text="${#numbers.formatDecimal(inv.valor, 1, 'POINT', 2, 'COMMA')}">
+                                            1.250,75</td>
+                                        <td th:text="${#numbers.formatDecimal(inv.quantidade, 1, 'POINT', 4, 'COMMA')}">
+                                            100.0000</td>
+                                        <td th:text="${#temporals.format(inv.dataCriacao, 'dd/MM/yyyy')}">10/08/2025
+                                        </td>
+                                        <td
+                                            th:text="${inv.dataVencimento != null ? #temporals.format(inv.dataVencimento, 'dd/MM/yyyy') : '-'}">
+                                            -</td>
+                                        <td>
+                                            <button class="cardEditar" type="button" th:data-id="${inv.id}"
+                                                th:data-tipo="${inv.tipo}" th:data-valor="${inv.valor}"
+                                                th:data-quantidade="${inv.quantidade}"
+                                                th:data-criacao="${#temporals.format(inv.dataCriacao, 'yyyy-MM-dd')}"
+                                                th:data-vencimento="${inv.dataVencimento != null ? #temporals.format(inv.dataVencimento, 'yyyy-MM-dd') : ''}"
+                                                onclick="abrirModalEditarInvestimento(this)">
+                                                Editar
+                                            </button>
+                                            <form th:action="@{/investimento/deletar}" method="post"
+                                                style="display:inline;">
+                                                <input type="hidden" name="idInvestimento" th:value="${inv.id}" />
+                                                <button class="cardDeletar" type="submit"
+                                                    onclick="return confirm('Tem certeza que deseja deletar este investimento?')">
+                                                    Deletar
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </th:block>
+                        <th:block th:if="${investimentos == null or #lists.isEmpty(investimentos)}">
+                            <p class="nenhum-investimento">Não há investimentos</p>
+                        </th:block>
+                    </div>
+                </section>
+            </th:block>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Lógica dos Menus do Header
+            const btnMenu = document.getElementById("btnMenu");
+            const imgPerfil = document.getElementById("imgPerfil");
+            const menu = document.getElementById("menu");
+
+            function toggleMenu(event) {
+                event.stopPropagation();
+                menu.classList.toggle("aberto");
+            }
+            btnMenu.addEventListener("click", toggleMenu);
+            imgPerfil.addEventListener("click", toggleMenu);
+
+            const btnCarteira = document.getElementById("btnCarteira");
+            const modalCarteira = document.getElementById("carteira");
+            if (btnCarteira) {
+                btnCarteira.addEventListener("click", (event) => {
+                    event.stopPropagation();
+                    modalCarteira.style.display = modalCarteira.style.display === "block" ? "none" : "block";
+                });
+            }
+
+            const btnNovaCarteira = document.getElementById("btnNovaCarteira");
+            if (btnNovaCarteira) {
+                btnNovaCarteira.addEventListener("click", () => { window.location.href = '/criarcarteira'; });
+            }
+
+            document.addEventListener("click", (event) => {
+                if (menu.classList.contains("aberto") && !menu.contains(event.target) && event.target !== btnMenu && event.target !== imgPerfil) {
+                    menu.classList.remove("aberto");
+                }
+                if (modalCarteira && modalCarteira.style.display === "block" && !modalCarteira.contains(event.target) && event.target !== btnCarteira) {
+                    modalCarteira.style.display = "none";
+                }
+            });
+
+            // Lógica de seleção de carteira
+            const carteiraItems = document.querySelectorAll('#carteira .carteira-item');
+            carteiraItems.forEach(item => {
+                item.addEventListener('click', async () => {
+                    const carteiraId = item.dataset.id;
+                    if (!carteiraId) return;
+                    try {
+                        const response = await fetch(`/gestioapi/usuarios/selecionar-carteira/${carteiraId}`, { method: 'POST' });
+                        if (response.ok) {
+                            window.location.reload();
+                        } else {
+                            alert('Não foi possível selecionar a carteira.');
+                        }
+                    } catch (error) {
+                        alert('Erro de conexão ao tentar selecionar a carteira.');
+                    }
+                });
+            });
+
+            // Lógica para marcar link ativo na navegação
+            const path = window.location.pathname;
+            const navLinks = document.querySelectorAll('.navegacaoLateral a');
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').startsWith(path)) {
+                    link.classList.add('active');
+                }
+            });
+
+            // --- Funções específicas dos Modais de Investimento ---
+            const modalCriar = document.getElementById('modalInvestimento');
+            const modalEditar = document.getElementById('modalEditarInvestimento');
+
+            window.abrirModalInvestimento = function () {
+                if (modalCriar) modalCriar.classList.add('visivel');
+            }
+            window.fecharModalInvestimento = function () {
+                if (modalCriar) modalCriar.classList.remove('visivel');
+            }
+
+            window.abrirModalEditarInvestimento = function (buttonElement) {
+                const data = buttonElement.dataset;
+                document.getElementById('editarIdInvestimento').value = data.id;
+                document.getElementById('editarTipo').value = data.tipo;
+                document.getElementById('editarValor').value = data.valor;
+                document.getElementById('editarQuantidade').value = data.quantidade;
+                document.getElementById('editarDataCriacao').value = data.criacao;
+                document.getElementById('editarDataVencimento').value = data.vencimento;
+                if (modalEditar) modalEditar.classList.add('visivel');
+            }
+            window.fecharModalEditarInvestimento = function () {
+                if (modalEditar) modalEditar.classList.remove('visivel');
+            }
+
+            // Fechar modais ao clicar no fundo
+            window.addEventListener('click', function (event) {
+                if (event.target == modalCriar) {
+                    fecharModalInvestimento();
+                }
+                if (event.target == modalEditar) {
+                    fecharModalEditarInvestimento();
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

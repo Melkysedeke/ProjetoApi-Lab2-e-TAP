@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestio - Dívidas</title>
+    <link rel="shortcut icon" th:href="@{/assets/img/bGestio.png}" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" th:href="@{/assets/css/global.css}">
+    <style>
+		.secao-dividas {
+		        margin: 20px 32px 20px;
+		        width: 100%;
+		        height: fit-content;
+		        background: #ffffff;
+		        border: 1px solid #858585;
+		        font-family: Arial, sans-serif;
+		      }
+
+		      .topo-dividas {
+		        display: flex;
+		        justify-content: space-between;
+		        align-items: center;
+		        padding: 16px 24px;
+		        border-bottom: 1px solid #858585;
+		      }
+
+		      .topo-dividas h2 {
+		        margin: 0;
+		        font-size: 18px;
+		        color: #000000;
+		      }
+
+		      .header-topo {
+		        display: flex;
+		        align-items: center;
+		        gap: 20px;
+		      }
+
+		      .btn-nova {
+		        background-color: #b4c5e4;
+		        border: none;
+		        color: #ffffff;
+		        font-weight: bold;
+		        width: 133px;
+		        height: 24px;
+		        display: flex;
+		        justify-content: center;
+		        align-items: center;
+		        cursor: pointer;
+		        font-size: 12px;
+		        transition: all .2s ease;
+		      }
+
+		      .btn-nova:hover {
+		        background-color: #94a8ce;
+		      }
+
+		      .conteudo {
+		        font-size: 30px;
+		        color: #000000;
+		        text-align: center;
+		      }
+		      
+		      .nenhuma-divida {
+		      	margin: 10px 0;
+		      }
+		      
+		      .tabela-dividas {
+		      	border-collapse: collapse;
+		      	width: 100%;
+		      	table-layout: fixed;
+		      	text-align: center;
+		      }
+		      
+		      .tabela-dividas > thead {
+		      	background: var(--cor001);
+		      	border-spacing: 0px;
+		      	height: 30px;
+		      	width: auto;
+		      }
+		      
+		      .tabela-dividas thead th {
+		      	font-size: 15px;
+		      	width: auto;
+		      }
+		      
+		      .tabela-dividas tbody tr {
+		      	height: 30px;
+		      	border-bottom: 1px solid rgba(133, 133, 133, 0.5);
+		      }
+		      
+		      .tabela-dividas tbody td {
+		      	font-size: 12px;
+		      	width: auto;
+		      }
+		      
+		      .tabela-dividas button {
+		      	width: 50px;
+		    	height: 20px;
+		    	cursor: pointer;
+		      }
+		      
+		      .tabela-dividas .cardEditar {
+		      	background-color: var(--cor001);
+		      	color: white;
+		      	border: none;
+		      	transition: all .2s ease;
+		      }
+		      
+		      .tabela-dividas .cardEditar:hover {
+		      	background-color: var(--hcor001);
+		      }
+		      
+		      .tabela-dividas .cardDeletar {
+		      	background-color: white;
+		      	border: 1px solid #858585;
+		      	color: #858585;
+		      	transition: all .2s ease;
+		      }
+		      
+		      .tabela-dividas .cardDeletar:hover {
+		      	background-color: #858585;
+		      	color: white;
+		      }
+		      
+		      /* Modal Overlay */
+		      
+			  /* DEPOIS (CORRIGIDO) 👍 */
+			  .modal-overlay {
+			      display: none; /* Esconde o modal por padrão */
+			      position: fixed; /* Garante que cubra a tela toda */
+			      top: 0;
+			      left: 0;
+			      width: 100%;
+			      height: 100%;
+			      background-color: rgba(0, 0, 0, 0.4);
+			      align-items: center;
+			      justify-content: center;
+			      z-index: 1000;
+			      backdrop-filter: blur(4px);
+			      -webkit-backdrop-filter: blur(4px);
+			  }
+
+			  .modal-overlay.visivel {
+			      display: flex; /* Mostra o modal quando a classe 'visivel' é adicionada */
+			  }
+				
+				.modal-content {
+		      margin: auto;
+				  background-color: #fff;
+				  padding: 24px 20px;
+				  width: 100%;
+				  max-width: 500px;
+				  position: relative;
+				  box-shadow: 0px 0px 20px rgba(0,0,0,0.1);
+				}
+				
+				.titulo-form {
+				  text-align: center;
+				  font-size: 20px;
+				  font-weight: bold;
+				}
+				
+				.botoes-tipo {
+				  display: flex;
+				  justify-content: space-between;
+		      gap: 10px;
+				  margin: 32px 0;
+				}
+				
+				.botao-tipo {
+				  flex: 1;
+				  height: 30px;
+		      		display: flex;
+		      	justify-content: center;
+		      	align-items: center;
+				  cursor: pointer;
+				  border: 1px solid #858585;
+				  background-color: #fff;
+				  transition: all 0.3s ease;
+				  font-weight: bold;
+		      color: #858585;
+				}
+				
+				input[type="radio"]:checked + .botao-tipo {
+				  background-color: var(--cor001);
+				  color: white;
+		      border: 1px solid var(--cor001);
+				}
+				
+				.label-input {
+				  font-size: 12px;
+				  color: var(--cor001);
+				  margin-top: 1rem;
+				  display: block;
+				}
+				
+				.input-texto {
+				  width: 100%;
+				  padding: 0 10px;
+				  margin-top: 0.3rem;
+				  border: 1px solid var(--cor001);
+				  background-color: white;
+		      height: 30px;
+				}
+				
+				/* === Linha dupla para data e categoria === */
+				.linha-dupla {
+				  display: flex;
+				  gap: 10px;
+				  margin-top: 1rem;
+				}
+				
+				.campo {
+				  flex: 1;
+				}
+				
+				/* === Botões de ação === */
+				.botoes-acoes {
+				  display: flex;
+				  justify-content: space-between;
+				  margin-top: 2rem;
+		      gap: 10px;
+		      height: 30px;
+				}
+				
+				.botao {
+		      display: flex;
+		      justify-content: center;
+		      align-items: center;
+				  border: none;
+				  cursor: pointer;
+				  width: 100%;
+				  font-weight: 600;
+				  font-size: 0.95rem;
+		      transition: all .3s ease;
+				}
+				
+				.salvar {
+				  background-color: var(--cor001);
+				  color: white;
+				}
+
+		    .salvar:hover {
+		      background-color: #94A8CE;
+		    }
+				
+				.cancelar {
+				  background-color: white;
+				  color: #858585;
+		      border:1px solid #858585;
+				}
+
+		    .cancelar:hover {
+		      background-color: #858585;
+				color: white;
+		    }
+    </style>
+</head>
+
+<body>
+	<header class="header">
+        <div>
+            <img id="logo" th:src="@{/assets/img/bGestio.png}" alt="Logo" />
+            <h1>Gestio</h1>
+        </div>
+        <nav>
+            <th:block th:if="${carteiraSessao != null}">
+                <button id="btnCarteira">
+                    <span th:text="${carteiraSessao.nome}">Nome da Carteira</span>
+                    <i class="fa fa-chevron-down" id="iconeCarteira"></i>
+                </button>
+            </th:block>
+            <th:block th:if="${carteiraSessao == null}">
+                <p>Não há<br /><strong>CARTEIRA</strong></p>
+            </th:block>
+            <button id="btnMenu"><i class="fa-solid fa-bars"></i></button>
+            <img th:src="@{/assets/img/perfil-placeholder.png}" id="imgPerfil" alt="Perfil" />
+        </nav>
+        <div id="menu">
+            <a th:href="@{/perfil}"><button>Meu Perfil</button></a>
+            <a th:href="@{/configuracoes}"><button>Configurações</button></a>
+            <a th:href="@{/assistente}"><button>Ia Assistente</button></a>
+            <a th:href="@{/logout}"><button>Sair</button></a>
+        </div>
+        <div id="carteira">
+            <div class="carteira-box">
+                <th:block th:if="${carteiras != null and !carteiras.isEmpty()}">
+                    <div th:each="c : ${carteiras}" class="carteira-item" th:data-id="${c.id}">
+                        <span th:text="${c.nome}">Carteira Pessoal</span>
+                        <a th:href="@{'/editarcarteira/' + ${c.id}}" class="opcoes" onclick="event.stopPropagation();">⋮</a>
+                    </div>
+                </th:block>
+                <th:block th:if="${carteiras == null or carteiras.isEmpty()}">
+                    <p>Sem carteiras disponíveis.</p>
+                </th:block>
+                <button id="btnNovaCarteira" class="botao-add-carteira">
+                    <i class="fa-solid fa-circle-plus"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="tela">
+            <aside class="navegacaoLateral">
+                <a th:href="@{/resumo}">Resumo</a>
+                <a th:href="@{/movimentacoes}">Movimentações</a>
+                <a th:href="@{/dividas}" class="active">Dívidas</a>
+                <a th:href="@{/investimentos}">Investimentos</a>
+                <a th:href="@{/objetivos}">Objetivos</a>
+                <a th:href="@{/assistente}">Assistente IA</a>
+            </aside>
+
+            <th:block th:if="${carteiraSessao == null}">
+                <section class="painel" style="width: 100%;">
+                    <p>
+                        Crie ou selecione uma carteira para gerenciar suas dívidas.
+                    </p>
+                    <a th:href="@{/criarcarteira}">
+                        <button>Criar uma carteira</button>
+                    </a>
+                </section>
+            </th:block>
+
+            <th:block th:if="${carteiraSessao != null}">
+                 <section class="secao-dividas">
+                    <div class="topo-dividas">
+                        <h2>Minhas Dívidas</h2>
+                        <button class="btn-nova" onclick="abrirModalDivida()">Nova Dívida</button>
+                    </div>
+
+                    <div id="modalDivida" class="modal-overlay">
+                        <div class="modal-content">
+                            <form th:action="@{/divida}" method="post">
+                                <input type="hidden" name="acao" value="criar" />
+                                <h2 class="titulo-form">Adicionar Dívida ou Empréstimo</h2>
+                                <div class="botoes-tipo">
+                                    <input type="radio" name="tipo" value="Dívida" id="divida" checked hidden />
+                                    <label for="divida" class="botao-tipo">Dívida</label>
+                                    <input type="radio" name="tipo" value="Empréstimo" id="emprestimo" hidden />
+                                    <label for="emprestimo" class="botao-tipo">Empréstimo</label>
+                                </div>
+                                <label for="descricao" class="label-input">Descrição</label>
+                                <input type="text" name="descricao" id="descricao" class="input-texto" placeholder="Ex: Empréstimo ao João, Cartão Nubank..." required />
+                                <div class="linha-dupla">
+                                    <div class="campo">
+                                        <label for="dataCriacao" class="label-input">Data de Criação</label>
+                                        <input type="date" name="dataCriacao" id="dataCriacao" class="input-texto" th:value="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}" readonly />
+                                    </div>
+                                    <div class="campo">
+                                        <label for="dataVencimento" class="label-input">Data de Vencimento</label>
+                                        <input type="date" name="dataVencimento" id="dataVencimento" class="input-texto" />
+                                    </div>
+                                </div>
+                                <label for="status" class="label-input">Status</label>
+                                <select name="status" id="status" class="input-texto">
+                                    <option value="PENDENTE">Pendente</option>
+                                    <option value="PAGO">Pago</option>
+                                </select>
+                                <label for="valor" class="label-input">Valor (R$)</label>
+                                <input type="number" step="0.01" name="valor" id="valor" class="input-texto" placeholder="0,00" required />
+                                <div class="botoes-acoes">
+                                    <button type="submit" class="botao salvar">Salvar</button>
+                                    <button type="button" onclick="fecharModalDivida()" class="botao cancelar">Cancelar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div id="modalEditarDivida" class="modal-overlay">
+                        <div class="modal-content">
+                            <form th:action="@{/divida}" method="post">
+                                <input type="hidden" name="acao" value="atualizar" />
+                                <input type="hidden" name="idDivida" id="editarIdDivida" />
+                                <h2 class="titulo-form">Editar Dívida ou Empréstimo</h2>
+                                <div class="botoes-tipo">
+                                    <input type="radio" name="tipo" value="Dívida" id="editarDivida" hidden />
+                                    <label for="editarDivida" class="botao-tipo">Dívida</label>
+                                    <input type="radio" name="tipo" value="Empréstimo" id="editarEmprestimo" hidden />
+                                    <label for="editarEmprestimo" class="botao-tipo">Empréstimo</label>
+                                </div>
+                                <label for="editarDescricao" class="label-input">Descrição</label>
+                                <input type="text" name="descricao" id="editarDescricao" class="input-texto" required />
+                                <div class="linha-dupla">
+                                    <div class="campo">
+                                        <label for="editarDataCriacao" class="label-input">Data de Criação</label>
+                                        <input type="date" name="dataCriacao" id="editarDataCriacao" class="input-texto" readonly />
+                                    </div>
+                                    <div class="campo">
+                                        <label for="editarDataVencimento" class="label-input">Data de Vencimento</label>
+                                        <input type="date" name="dataVencimento" id="editarDataVencimento" class="input-texto" />
+                                    </div>
+                                </div>
+                                <label for="editarDataQuitacao" class="label-input">Data de Quitação</label>
+                                <input type="date" name="dataQuitacao" id="editarDataQuitacao" class="input-texto" />
+                                <label for="editarStatus" class="label-input">Status</label>
+                                <select name="status" id="editarStatus" class="input-texto">
+                                    <option value="PENDENTE">Pendente</option>
+                                    <option value="PAGO">Pago</option>
+                                </select>
+                                <label for="editarValor" class="label-input">Valor (R$)</label>
+                                <input type="number" step="0.01" name="valor" id="editarValor" class="input-texto" required />
+                                <div class="botoes-acoes">
+                                    <button type="submit" class="botao salvar">Salvar Alterações</button>
+                                    <button type="button" onclick="fecharModalEditarDivida()" class="botao cancelar">Cancelar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="conteudo">
+					    <th:block th:if="${dividas != null and not #lists.isEmpty(dividas)}">
+					        <table class="tabela-dividas">
+					            <thead>
+					                <tr>
+					                    <th>Tipo</th>
+					                    <th>Descrição</th>
+					                    <th>Valor</th>
+					                    <th>Criação</th>
+					                    <th>Vencimento</th>
+					                    <th>Status</th>
+					                    <th>Ações</th>
+					                </tr>
+					            </thead>
+					            <tbody>
+					                <tr th:each="d : ${dividas}">
+					                    <td th:text="${d.tipo}">Dívida</td>
+					                    <td th:text="${d.descricao}">Cartão de Crédito</td>
+					                    <td th:text="'R$ ' + ${#numbers.formatDecimal(d.valor, 1, 'POINT', 2, 'COMMA')}">R$ 1.500,00</td>
+					                    <td th:text="${#temporals.format(d.dataCriacao, 'dd/MM/yyyy')}">01/09/2025</td>
+					                    <td th:text="${d.dataVencimento != null ? #temporals.format(d.dataVencimento, 'dd/MM/yyyy') : 'N/A'}">20/09/2025</td>
+					                    <td th:text="${d.status}">Pendente</td>
+					                    <td> <button class="cardEditar" type="button"
+					                                th:data-id="${d.id}"
+					                                th:data-tipo="${d.tipo}"
+					                                th:data-descricao="${d.descricao}"
+					                                th:data-valor="${d.valor}"
+					                                th:data-criacao="${#temporals.format(d.dataCriacao, 'yyyy-MM-dd')}"
+					                                th:data-vencimento="${d.dataVencimento != null ? #temporals.format(d.dataVencimento, 'yyyy-MM-dd') : ''}"
+					                                th:data-quitacao="${d.dataQuitacao != null ? #temporals.format(d.dataQuitacao, 'yyyy-MM-dd') : ''}"
+					                                th:data-status="${d.status}"
+					                                onclick="abrirModalEditarDivida(this)">
+					                            Editar
+					                        </button>
+					                        <form th:action="@{/divida/deletar}" method="post" style="display:inline;">
+					                            <input type="hidden" name="idDivida" th:value="${d.id}" />
+					                            <button class="cardDeletar" type="submit" onclick="return confirm('Tem certeza que deseja deletar esta dívida?')">
+					                                Deletar
+					                            </button>
+					                        </form>
+					                    </td>
+					                </tr>
+					            </tbody>
+					        </table>
+					    </th:block>
+					
+					    <th:block th:if="${dividas == null or #lists.isEmpty(dividas)}">
+					        <p class="nenhuma-divida">Não há dívidas ou empréstimos</p>
+					    </th:block>
+					</div>
+                </section>
+            </th:block>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Lógica dos Menus do Header
+            const btnMenu = document.getElementById("btnMenu");
+            const imgPerfil = document.getElementById("imgPerfil");
+            const menu = document.getElementById("menu");
+
+            function toggleMenu(event) {
+                event.stopPropagation();
+                menu.classList.toggle("aberto");
+            }
+            btnMenu.addEventListener("click", toggleMenu);
+            imgPerfil.addEventListener("click", toggleMenu);
+
+            const btnCarteira = document.getElementById("btnCarteira");
+            const modalCarteira = document.getElementById("carteira");
+            if (btnCarteira) {
+                btnCarteira.addEventListener("click", (event) => {
+                    event.stopPropagation();
+                    modalCarteira.style.display = modalCarteira.style.display === "block" ? "none" : "block";
+                });
+            }
+
+            const btnNovaCarteira = document.getElementById("btnNovaCarteira");
+            if (btnNovaCarteira) {
+                btnNovaCarteira.addEventListener("click", () => {
+                    window.location.href = '/criarcarteira';
+                });
+            }
+
+            document.addEventListener("click", (event) => {
+                if (menu.classList.contains("aberto") && !menu.contains(event.target) && event.target !== btnMenu && event.target !== imgPerfil) {
+                    menu.classList.remove("aberto");
+                }
+                if (modalCarteira && modalCarteira.style.display === "block" && !modalCarteira.contains(event.target) && event.target !== btnCarteira) {
+                    modalCarteira.style.display = "none";
+                }
+            });
+
+            // Lógica de seleção de carteira
+            const carteiraItems = document.querySelectorAll('#carteira .carteira-item');
+            carteiraItems.forEach(item => {
+                item.addEventListener('click', async () => {
+                    const carteiraId = item.dataset.id;
+                    if (!carteiraId) return;
+                    try {
+                        const response = await fetch(`/gestioapi/usuarios/selecionar-carteira/${carteiraId}`, { method: 'POST' });
+                        if (response.ok) {
+                            window.location.reload();
+                        } else {
+                            alert('Não foi possível selecionar a carteira.');
+                        }
+                    } catch (error) {
+                        alert('Erro de conexão ao tentar selecionar a carteira.');
+                    }
+                });
+            });
+
+            // Lógica para marcar link ativo na navegação
+            const path = window.location.pathname;
+            const navLinks = document.querySelectorAll('.navegacaoLateral a');
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').startsWith(path)) {
+                    link.classList.add('active');
+                }
+            });
+
+            // --- Funções específicas dos Modais de Dívida ---
+            const modalCriar = document.getElementById('modalDivida');
+            const modalEditar = document.getElementById('modalEditarDivida');
+
+            window.abrirModalDivida = function() {
+                if(modalCriar) modalCriar.classList.add('visivel');
+            }
+            window.fecharModalDivida = function() {
+                if(modalCriar) modalCriar.classList.remove('visivel');
+            }
+
+            window.abrirModalEditarDivida = function(buttonElement) {
+                const data = buttonElement.dataset;
+                document.getElementById('editarIdDivida').value = data.id;
+                document.getElementById(data.tipo === 'Dívida' ? 'editarDivida' : 'editarEmprestimo').checked = true;
+                document.getElementById('editarDescricao').value = data.descricao;
+                document.getElementById('editarValor').value = data.valor;
+                document.getElementById('editarDataCriacao').value = data.criacao;
+                document.getElementById('editarDataVencimento').value = data.vencimento;
+                document.getElementById('editarDataQuitacao').value = data.quitacao;
+                document.getElementById('editarStatus').value = data.status;
+                if(modalEditar) modalEditar.classList.add('visivel');
+            }
+            window.fecharModalEditarDivida = function() {
+                if(modalEditar) modalEditar.classList.remove('visivel');
+            }
+
+            // Fechar modais ao clicar no fundo
+            window.addEventListener('click', function(event) {
+                if (event.target == modalCriar) {
+                    fecharModalDivida();
+                }
+                if (event.target == modalEditar) {
+                    fecharModalEditarDivida();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

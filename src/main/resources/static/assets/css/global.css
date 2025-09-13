@@ -1,0 +1,251 @@
+/* ============================
+   Estilos Globais e Variáveis
+   ============================ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+html,
+body {
+    height: 100vh;
+}
+
+main {
+    height: calc(100% - 60px);
+}
+
+:root {
+    --cor001: #b4c5e4;
+    --hcor001: #94A8CE;
+    --cor002: #C1121F;
+}
+
+/* ============================
+   Componente: Header
+   ============================ */
+.header {
+    height: 60px;
+    background-color: var(--cor001);
+    padding: 0 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+}
+
+.header > div, .header nav {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.header #imgPerfil {
+    height: 40px;
+    width: 40px;
+    background-color: white;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.header #logo {
+    height: 40px;
+    width: 40px;
+}
+
+.header nav {
+    font-size: 13px;
+}
+
+.header nav strong {
+    font-weight: bold;
+}
+
+#menu {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    width: 134px;
+    top: 60px;
+    right: 0;
+    gap: 0;
+    box-shadow: 2px 0px 4px rgba(0, 0, 0, 0.2);
+    z-index: 101;
+    max-height: 0;
+    overflow: hidden;
+    transition: all 0.3s ease-in-out;
+}
+
+#menu.aberto {
+    max-height: 101px; /* Ajuste conforme o número de itens */
+}
+
+#menu a {
+    text-decoration: none;
+    width: 100%;
+}
+
+#menu button {
+    width: 100%;
+    height: 20px;
+    padding: 0 0 0 10px;
+    border: none;
+    background-color: white;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+#menu button:hover {
+    background-color: lightgray;
+}
+
+#btnMenu {
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
+    font-size: 1.5rem;
+}
+
+#btnCarteira {
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: underline;
+    width: auto;
+    border: none;
+    background-color: var(--cor001);
+    cursor: pointer;
+}
+
+#carteira {
+    position: absolute;
+    display: none;
+    top: 60px;
+    right: 143px;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
+    z-index: 101;
+}
+
+.carteira-box {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid #ccc;
+    padding: 6px;
+    width: 220px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.carteira-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.carteira-item:hover {
+    background-color: #f2f4f8;
+}
+
+.carteira-item .opcoes {
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    height: 24px;
+    width: 24px;
+    border-radius: 50%;
+    border: none;
+    background-color: #b4c5e4;
+    text-align: center;
+    text-decoration: none;
+    line-height: 24px;
+}
+
+.botao-add-carteira {
+    margin-top: 10px;
+    width: 100%;
+    background: none;
+    border: none;
+    color: #8ba3d3;
+    font-size: 22px;
+    cursor: pointer;
+    padding: 8px 0;
+    transition: color 0.2s ease;
+}
+
+.botao-add-carteira:hover {
+    color: #4a6fb3;
+}
+
+/* ============================
+   Componente: Sidebar
+   ============================ */
+.tela {
+    display: flex;
+    height: 100%;
+    font-family: Arial, sans-serif;
+}
+
+.navegacaoLateral {
+    flex-shrink: 0;
+    width: 188px;
+    height: 100%;
+    border-right: 1px solid var(--cor001);
+}
+
+.navegacaoLateral a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 40px;
+    font-weight: bold;
+    background-color: white;
+    color: var(--cor001);
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+    text-decoration: none;
+}
+
+.navegacaoLateral a.active,
+.navegacaoLateral a:hover {
+    background: var(--cor001);
+    color: white;
+}
+
+/* ============================
+   Componente: Painel sem car.
+   ============================ */
+
+.painel {
+    margin: 20px 32px;
+    padding: 30px 50px;
+    text-align: center;
+	background-color: var(--cor001);
+}
+
+.painel p {
+    max-width: 880px;
+    margin: 0 auto 24px;
+}
+
+.painel button {
+    width: 300px;
+    height: 50px;
+    font-size: 24px;
+    font-weight: bold;
+    border: none;
+	transition: all 0.3s;
+	cursor: pointer;
+}
+
+.painel button:hover {
+	background-color: lightgray;
+}

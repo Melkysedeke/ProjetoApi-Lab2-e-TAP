@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cadastro</title>
+    <link rel="shortcut icon" th:href="@{/assets/img/bGestio.png}" type="image/png">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background-color: #b4c5e433;
+        }
+
+        :root {
+            --cor001: #b4c5e4;
+            --hcor001: #94A8CE;
+            --cor002: #C1121F;
+            --hrcor002: rgb(193, 18, 31, 50%);
+        }
+
+        .container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        .form-box {
+            background-color: white;
+            padding: 40px;
+            width: 400px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .form-box h1 {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .form-box p {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 24px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 12px;
+            border: 1px solid #b4c5e4;
+            outline: none;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        .senha-dupla {
+            display: flex;
+            gap: 10px;
+        }
+
+        .senha-dupla input {
+            flex: 1;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--cor001);
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            border: none;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: var(--hcor001);
+        }
+
+        .login-text {
+            font-size: 13px;
+            margin-top: 16px;
+        }
+
+        .login-text a {
+            color: #7d97c3;
+            text-decoration: none;
+        }
+
+        .login-text a:hover {
+            text-decoration: underline;
+        }
+
+        small {
+            display: block;
+            font-size: 11px;
+            color: #333;
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        small a {
+            color: #0000ee;
+            text-decoration: none;
+        }
+
+        small a:hover {
+            text-decoration: underline;
+        }
+
+        .message {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            display: none;
+            text-align: center;
+        }
+
+        .success-message {
+            color: #155724;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error-message {
+            color: var(--cor002);
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .input-error {
+            border-color: var(--cor002) !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <form id="cadastroForm" class="form-box" method="post">
+            <h1>Crie sua conta</h1>
+            <p>Alcance o controle total das suas finanças!</p>
+            <div id="apiMessage" class="message"></div>
+            <input type="text" id="nome" name="nome" placeholder="Nome" required />
+            <input type="email" id="email" name="email" placeholder="Email" required />
+            <input type="text" id="cpf" name="cpf" placeholder="CPF" required />
+            <div class="senha-dupla">
+                <input type="password" id="senha" name="senha" placeholder="Digite sua senha" required />
+                <input type="password" id="confirmaSenha" name="confirmaSenha" placeholder="Redigite sua senha"
+                    required />
+            </div>
+            <button type="submit">Cadastrar</button>
+            <p class="login-text">Já possuo uma conta. <a th:href="@{/login}">Fazer Login</a></p>
+            <small>
+                Ao se cadastrar no Gestio, você concorda com nossas
+                <a href="#">Políticas de Privacidade</a> e
+                <a href="#">Termos de Uso</a>.
+            </small>
+        </form>
+    </div>
+    <script>
+        document.getElementById('cadastroForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+            const senha = document.getElementById('senha');
+            const confirmaSenha = document.getElementById('confirmaSenha');
+            const apiMessage = document.getElementById('apiMessage');
+            apiMessage.style.display = 'none';
+            apiMessage.textContent = '';
+            senha.classList.remove('input-error');
+            confirmaSenha.classList.remove('input-error');
+
+            if (senha.value !== confirmaSenha.value) {
+                apiMessage.textContent = 'As senhas não correspondem.';
+                apiMessage.className = 'message error-message';
+                apiMessage.style.display = 'block';
+                senha.classList.add('input-error');
+                confirmaSenha.classList.add('input-error');
+                return;
+            }
+
+            const usuario = {
+                nome: document.getElementById('nome').value,
+                email: document.getElementById('email').value,
+                cpf: document.getElementById('cpf').value,
+                senha: senha.value,
+            };
+
+            fetch('/gestioapi/usuarios/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(usuario),
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.json().then(errorData => {
+                            throw new Error(errorData.message || 'Ocorreu um erro ao cadastrar.');
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    apiMessage.textContent = 'Cadastro realizado com sucesso! Redirecionando para o login...';
+                    apiMessage.className = 'message success-message';
+                    apiMessage.style.display = 'block';
+                    document.getElementById('cadastroForm').reset();
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 2000);
+                })
+                .catch(error => {
+                    apiMessage.textContent = error.message;
+                    apiMessage.className = 'message error-message';
+                    apiMessage.style.display = 'block';
+                });
+        });
+    </script>
+</body>
+
+</html>

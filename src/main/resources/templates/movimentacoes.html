@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestio - Movimentações</title>
+    <link rel="shortcut icon" th:href="@{/assets/img/bGestio.png}" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" th:href="@{/assets/css/global.css}">
+    <style>
+        .secao-movimentacoes {
+            margin: 20px 32px 20px;
+            width: 100%;
+            height: fit-content;
+            background: #ffffff;
+            border: 1px solid #858585;
+            font-family: Arial, sans-serif;
+        }
+
+        .topo-movimentacoes {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            border-bottom: 1px solid #858585;
+        }
+
+        .topo-movimentacoes h2 {
+            margin: 0;
+            font-size: 18px;
+            color: #000000;
+        }
+
+        .header-topo {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .btn-nova {
+            background-color: #b4c5e4;
+            border: none;
+            color: #ffffff;
+            font-weight: bold;
+            width: 133px;
+            height: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all .2s ease;
+        }
+
+        .btn-nova:hover {
+            background-color: #94a8ce;
+        }
+
+        .conteudo {
+            font-size: 30px;
+            color: #000000;
+            text-align: center;
+        }
+
+        .nenhuma-movimentacao {
+            margin: 10px 0;
+        }
+
+        .tabela-movimentacoes {
+            border-collapse: collapse;
+            width: 100%;
+            table-layout: fixed;
+            text-align: center;
+        }
+
+        .tabela-movimentacoes>thead {
+            background: var(--cor001);
+            border-spacing: 0px;
+            height: 30px;
+            width: auto;
+        }
+
+        .tabela-movimentacoes thead th {
+            font-size: 15px;
+            width: auto;
+        }
+
+        .tabela-movimentacoes tbody tr {
+            height: 30px;
+            border-bottom: 1px solid rgba(133, 133, 133, 0.5);
+        }
+
+        .tabela-movimentacoes tbody td {
+            font-size: 12px;
+            width: auto;
+        }
+
+        .tabela-movimentacoes button {
+            width: 50px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .tabela-movimentacoes .cardEditar {
+            background-color: var(--cor001);
+            color: white;
+            border: none;
+            transition: all .2s ease;
+        }
+
+        .tabela-movimentacoes .cardEditar:hover {
+            background-color: var(--hcor001);
+        }
+
+        .tabela-movimentacoes .cardDeletar {
+            background-color: white;
+            border: 1px solid #858585;
+            color: #858585;
+            transition: all .2s ease;
+        }
+
+        .tabela-movimentacoes .cardDeletar:hover {
+            background-color: #858585;
+            color: white;
+        }
+
+        /* Modal Overlay */
+
+		/* DEPOIS (CORRIGIDO) 👍 */
+		.modal-overlay {
+		  display: none; /* Esconde o modal por padrão */
+		  position: fixed; /* Garante que cubra a tela toda, mesmo com scroll */
+		  top: 0;
+		  left: 0;
+		  width: 100%;
+		  height: 100%;
+		  background-color: rgba(0, 0, 0, 0.4);
+		  align-items: center;
+		  justify-content: center;
+		  z-index: 1000; /* Aumentei para garantir que fique sobre tudo */
+		  backdrop-filter: blur(4px);
+		  -webkit-backdrop-filter: blur(4px);
+		}
+
+		.modal-overlay.visivel {
+		  display: flex; /* Mostra o modal quando o JS adiciona a classe 'visivel' */
+		}
+
+        .modal-content {
+            margin: auto;
+            background-color: #fff;
+            padding: 24px 20px;
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .titulo-form {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .botoes-tipo {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 32px 0;
+        }
+
+        .botao-tipo {
+            flex: 1;
+            height: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border: 1px solid #858585;
+            background-color: #fff;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            color: #858585;
+        }
+
+        input[type="radio"]:checked+.botao-tipo {
+            background-color: var(--cor001);
+            color: white;
+            border: 1px solid var(--cor001);
+        }
+
+        .label-input {
+            font-size: 12px;
+            color: var(--cor001);
+            margin-top: 1rem;
+            display: block;
+        }
+
+        .input-texto {
+            width: 100%;
+            padding: 0 10px;
+            margin-top: 0.3rem;
+            border: 1px solid var(--cor001);
+            background-color: white;
+            height: 30px;
+        }
+
+        /* === Linha dupla para data e categoria === */
+        .linha-dupla {
+            display: flex;
+            gap: 10px;
+            margin-top: 1rem;
+        }
+
+        .campo {
+            flex: 1;
+        }
+
+        /* === Botões de ação === */
+        .botoes-acoes {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            gap: 10px;
+            height: 30px;
+        }
+
+        .botao {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all .3s ease;
+        }
+
+        .salvar {
+            background-color: var(--cor001);
+            color: white;
+        }
+
+        .salvar:hover {
+            background-color: #94A8CE;
+        }
+
+        .cancelar {
+            background-color: white;
+            color: #858585;
+            border: 1px solid #858585;
+        }
+
+        .cancelar:hover {
+            background-color: #858585;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div>
+            <img id="logo" th:src="@{/assets/img/bGestio.png}" alt="Logo" />
+            <h1>Gestio</h1>
+        </div>
+        <nav>
+            <th:block th:if="${carteiraSessao != null}">
+                <button id="btnCarteira">
+                    <span th:text="${carteiraSessao.nome}">Nome da Carteira</span>
+                    <i class="fa fa-chevron-down" id="iconeCarteira"></i>
+                </button>
+            </th:block>
+            <th:block th:if="${carteiraSessao == null}">
+                <p>Não há<br /><strong>CARTEIRA</strong></p>
+            </th:block>
+            <button id="btnMenu"><i class="fa-solid fa-bars"></i></button>
+            <img th:src="@{/assets/img/perfil-placeholder.png}" id="imgPerfil" alt="Perfil" />
+        </nav>
+        <div id="menu">
+            <a th:href="@{/perfil}"><button>Meu Perfil</button></a>
+            <a th:href="@{/configuracoes}"><button>Configurações</button></a>
+            <a th:href="@{/assistente}"><button>Ia Assistente</button></a>
+            <a th:href="@{/logout}"><button>Sair</button></a>
+        </div>
+        <div id="carteira">
+            <div class="carteira-box">
+                <th:block th:if="${carteiras != null and !carteiras.isEmpty()}">
+                    <div th:each="c : ${carteiras}" class="carteira-item" th:data-id="${c.id}">
+                        <span th:text="${c.nome}">Carteira Pessoal</span>
+                        <a th:href="@{'/editarcarteira/' + ${c.id}}" class="opcoes"
+                            onclick="event.stopPropagation();">⋮</a>
+                    </div>
+                </th:block>
+                <th:block th:if="${carteiras == null or carteiras.isEmpty()}">
+                    <p>Sem carteiras disponíveis.</p>
+                </th:block>
+                <button id="btnNovaCarteira" class="botao-add-carteira">
+                    <i class="fa-solid fa-circle-plus"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="tela">
+            <aside class="navegacaoLateral">
+                <a th:href="@{/resumo}">Resumo</a>
+                <a th:href="@{/movimentacoes}" class="active">Movimentações</a>
+                <a th:href="@{/dividas}">Dívidas</a>
+                <a th:href="@{/investimentos}">Investimentos</a>
+                <a th:href="@{/objetivos}">Objetivos</a>
+                <a th:href="@{/assistente}">Assistente IA</a>
+            </aside>
+
+            <th:block th:if="${carteiraSessao == null}">
+                <section class="painel" style="width: 100%;">
+                    <p>
+                        Organize suas finanças de forma inteligente! Crie sua carteira agora e
+                        tenha controle total sobre suas receitas, despesas, investimentos e
+                        metas financeiras.
+                    </p>
+                    <a th:href="@{/criarcarteira}">
+                        <button>Criar uma carteira</button>
+                    </a>
+                </section>
+            </th:block>
+
+            <th:block th:if="${carteiraSessao != null}">
+                <section class="secao-movimentacoes">
+                    <div class="topo-movimentacoes">
+                        <h2>Minhas movimentações</h2>
+                        <button class="btn-nova" onclick="abrirModalMovimentacao()">Nova movimentação</button>
+                    </div>
+
+                    <div id="modalMovimentacao" class="modal-overlay">
+                        <div class="modal-content">
+                            <form th:action="@{/movimentacao}" method="post">
+                                <input type="hidden" name="acao" value="criar" />
+                                <h2 class="titulo-form">Adicionar Movimentação</h2>
+                                <div class="botoes-tipo">
+                                    <input type="radio" name="tipo" value="entrada" id="entrada" checked hidden />
+                                    <label for="entrada" class="botao-tipo">Entrada</label>
+                                    <input type="radio" name="tipo" value="saida" id="saida" hidden />
+                                    <label for="saida" class="botao-tipo">Saída</label>
+                                </div>
+                                <label for="descricao" class="label-input">Descrição</label>
+                                <input type="text" name="descricao" id="descricao"
+                                    placeholder="Ex: Salário, Netflix, Supermercado" class="input-texto" required />
+                                <div class="linha-dupla">
+                                    <div class="campo">
+                                        <label for="data" class="label-input">Data</label>
+                                        <input type="date" name="data" id="data" class="input-texto" required />
+                                    </div>
+                                    <div class="campo">
+                                        <label for="categoria" class="label-input">Categoria</label>
+                                        <select name="idCategoria" id="categoria" class="input-texto" required>
+                                            <option th:each="cat : ${categorias}" th:value="${cat.id}"
+                                                th:text="${cat.nome}">Categoria</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <label for="formaPagamento" class="label-input">Forma de Pagamento</label>
+                                <select name="formaPagamento" id="formaPagamento" class="input-texto" required>
+                                    <option value="Dinheiro">Dinheiro</option>
+                                    <option value="Cartão de crédito">Cartão de crédito</option>
+                                    <option value="Cartão de débito">Cartão de débito</option>
+                                    <option value="Pix">Pix</option>
+                                    <option value="Boleto">Boleto</option>
+                                    <option value="Transferência">Transferência</option>
+                                </select>
+                                <label for="valor" class="label-input">Valor (R$)</label>
+                                <input type="number" step="0.01" name="valor" id="valor" class="input-texto"
+                                    placeholder="0,00" required />
+                                <div class="botoes-acoes">
+                                    <button type="submit" class="botao salvar">Salvar</button>
+                                    <button type="button" onclick="fecharModalMovimentacao()"
+                                        class="botao cancelar">Cancelar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div id="modalEditarMovimentacao" class="modal-overlay">
+                        <div class="modal-content">
+                            <form th:action="@{/movimentacao}" method="post">
+                                <input type="hidden" name="acao" value="atualizar" />
+                                <input type="hidden" name="idMovimentacao" id="editarIdMovimentacao" />
+                                <h2 class="titulo-form">Editar Movimentação</h2>
+                                <div class="botoes-tipo">
+                                    <input type="radio" name="tipo" value="entrada" id="editarEntrada" hidden />
+                                    <label for="editarEntrada" class="botao-tipo">Entrada</label>
+                                    <input type="radio" name="tipo" value="saida" id="editarSaida" hidden />
+                                    <label for="editarSaida" class="botao-tipo">Saída</label>
+                                </div>
+                                <label for="editarDescricao" class="label-input">Descrição</label>
+                                <input type="text" name="descricao" id="editarDescricao" class="input-texto" required />
+                                <div class="linha-dupla">
+                                    <div class="campo">
+                                        <label for="editarData" class="label-input">Data</label>
+                                        <input type="date" name="data" id="editarData" class="input-texto" required />
+                                    </div>
+                                    <div class="campo">
+                                        <label for="editarCategoria" class="label-input">Categoria</label>
+                                        <select name="idCategoria" id="editarCategoria" class="input-texto" required>
+                                            <option th:each="cat : ${categorias}" th:value="${cat.id}"
+                                                th:text="${cat.nome}">Categoria</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <label for="editarFormaPagamento" class="label-input">Forma de Pagamento</label>
+                                <select name="formaPagamento" id="editarFormaPagamento" class="input-texto" required>
+                                    <option value="Dinheiro">Dinheiro</option>
+                                    <option value="Cartão de crédito">Cartão de crédito</option>
+                                    <option value="Cartão de débito">Cartão de débito</option>
+                                    <option value="Pix">Pix</option>
+                                    <option value="Boleto">Boleto</option>
+                                    <option value="Transferência">Transferência</option>
+                                </select>
+                                <label for="editarValor" class="label-input">Valor (R$)</label>
+                                <input type="number" step="0.01" name="valor" id="editarValor" class="input-texto"
+                                    placeholder="0,00" required />
+                                <div class="botoes-acoes">
+                                    <button type="submit" class="botao salvar">Salvar Alterações</button>
+                                    <button type="button" onclick="fecharModalEditar()"
+                                        class="botao cancelar">Cancelar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+					<div class="conteudo">
+					    <th:block th:if="${movimentacoes != null and not #lists.isEmpty(movimentacoes)}">
+					        <table class="tabela-movimentacoes">
+					            <thead>
+					                <tr>
+					                    <th>Tipo</th>
+					                    <th>Descrição</th>
+					                    <th>Valor</th>
+					                    <th>Data</th>
+					                    <th>Pagamento</th> <th>Categoria</th>
+					                    <th>Ações</th>
+					                </tr>
+					            </thead>
+					            <tbody>
+					                <tr th:each="m : ${movimentacoes}">
+					                    <td th:text="${m.tipo}">Entrada</td>
+					                    <td th:text="${m.descricao}">Salário</td>
+					                    <td th:text="'R$ ' + ${#numbers.formatDecimal(m.valor, 1, 'POINT', 2, 'COMMA')}">R$ 5.000,00</td>
+					                    <td th:text="${#temporals.format(m.data, 'dd/MM/yyyy')}">05/09/2025</td>
+					                    <td th:text="${m.formaPagamento}">Pix</td> <td th:text="${m.categoria.nome}">Trabalho</td>
+					                    <td> <button class="cardEditar" type="button" 
+					                                th:data-id="${m.id}"
+					                                th:data-tipo="${m.tipo}"
+					                                th:data-descricao="${m.descricao}"
+					                                th:data-valor="${m.valor}"
+					                                th:data-data="${#temporals.format(m.data, 'yyyy-MM-dd')}"
+					                                th:data-pagamento="${m.formaPagamento}"
+					                                th:data-categoria-id="${m.categoria.id}"
+					                                onclick="abrirModalEditar(this)">
+					                            Editar
+					                        </button>
+					                        <form th:action="@{/movimentacao/deletar}" method="post" style="display:inline;">
+					                            <input type="hidden" name="acao" value="deletar" />
+					                            <input type="hidden" name="idMovimentacao" th:value="${m.id}" />
+					                            <button class="cardDeletar" type="submit" onclick="return confirm('Tem certeza que deseja deletar esta movimentação?')">
+					                                Deletar
+					                            </button>
+					                        </form>
+					                    </td>
+					                </tr>
+					            </tbody>
+					        </table>
+					    </th:block>
+
+					    <th:block th:if="${movimentacoes == null or #lists.isEmpty(movimentacoes)}">
+					        <p class="nenhuma-movimentacao">Não há movimentações</p>
+					    </th:block>
+					</div>
+                </section>
+            </th:block>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Lógica dos Menus do Header (copiada do modelo)
+            const btnMenu = document.getElementById("btnMenu");
+            const imgPerfil = document.getElementById("imgPerfil");
+            const menu = document.getElementById("menu");
+
+            function toggleMenu(event) {
+                event.stopPropagation();
+                menu.classList.toggle("aberto");
+            }
+
+            btnMenu.addEventListener("click", toggleMenu);
+            imgPerfil.addEventListener("click", toggleMenu);
+
+            const btnCarteira = document.getElementById("btnCarteira");
+            const modalCarteira = document.getElementById("carteira");
+            const iconeCarteira = document.getElementById("iconeCarteira");
+
+            if (btnCarteira) {
+                btnCarteira.addEventListener("click", (event) => {
+                    event.stopPropagation();
+                    const isAberto = modalCarteira.style.display === "block";
+                    modalCarteira.style.display = isAberto ? "none" : "block";
+                    if (iconeCarteira) {
+                        iconeCarteira.classList.toggle("fa-chevron-down", isAberto);
+                        iconeCarteira.classList.toggle("fa-chevron-up", !isAberto);
+                    }
+                });
+            }
+
+            const btnNovaCarteira = document.getElementById("btnNovaCarteira");
+            if (btnNovaCarteira) {
+                btnNovaCarteira.addEventListener("click", () => {
+                    window.location.href = '/criarcarteira';
+                });
+            }
+
+            document.addEventListener("click", (event) => {
+                if (menu.classList.contains("aberto") && !menu.contains(event.target) && event.target !== btnMenu && event.target !== imgPerfil) {
+                    menu.classList.remove("aberto");
+                }
+                if (modalCarteira && modalCarteira.style.display === "block" && !modalCarteira.contains(event.target) && event.target !== btnCarteira) {
+                    modalCarteira.style.display = "none";
+                    if (iconeCarteira) {
+                        iconeCarteira.classList.add("fa-chevron-down");
+                        iconeCarteira.classList.remove("fa-chevron-up");
+                    }
+                }
+            });
+
+            // Lógica de seleção de carteira (copiada do modelo)
+            const carteiraItems = document.querySelectorAll('#carteira .carteira-item');
+            carteiraItems.forEach(item => {
+                item.addEventListener('click', async () => {
+                    const carteiraId = item.dataset.id;
+                    if (!carteiraId) return;
+                    try {
+                        const response = await fetch(`/gestioapi/usuarios/selecionar-carteira/${carteiraId}`, {
+                            method: 'POST'
+                        });
+                        if (response.ok) {
+                            window.location.reload();
+                        } else {
+                            alert('Não foi possível selecionar a carteira.');
+                        }
+                    } catch (error) {
+                        alert('Erro de conexão ao tentar selecionar a carteira.');
+                    }
+                });
+            });
+
+            // Lógica para marcar link ativo na navegação (copiada do modelo)
+            const path = window.location.pathname;
+            const navLinks = document.querySelectorAll('.navegacaoLateral a');
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').startsWith(path)) {
+                    link.classList.add('active');
+                }
+            });
+
+            // --- Funções específicas dos Modais de Movimentação ---
+            const modalCriar = document.getElementById('modalMovimentacao');
+            const modalEditar = document.getElementById('modalEditarMovimentacao');
+
+            window.abrirModalMovimentacao = function () {
+                if (modalCriar) modalCriar.classList.add('visivel');
+            }
+            window.fecharModalMovimentacao = function () {
+                if (modalCriar) modalCriar.classList.remove('visivel');
+            }
+
+            window.abrirModalEditar = function (buttonElement) {
+                const data = buttonElement.dataset;
+                document.getElementById('editarIdMovimentacao').value = data.id;
+                document.getElementById(data.tipo === 'entrada' ? 'editarEntrada' : 'editarSaida').checked = true;
+                document.getElementById('editarDescricao').value = data.descricao;
+                document.getElementById('editarValor').value = data.valor;
+                document.getElementById('editarData').value = data.data;
+                document.getElementById('editarFormaPagamento').value = data.pagamento;
+                document.getElementById('editarCategoria').value = data.categoriaId;
+                if (modalEditar) modalEditar.classList.add('visivel');
+            }
+            window.fecharModalEditar = function () {
+                if (modalEditar) modalEditar.classList.remove('visivel');
+            }
+
+            // Fechar modais ao clicar no fundo
+            window.addEventListener('click', function (event) {
+                if (event.target == modalCriar) {
+                    fecharModalMovimentacao();
+                }
+                if (event.target == modalEditar) {
+                    fecharModalEditar();
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login</title>
+    <link rel="shortcut icon" th:href="@{/assets/img/bGestio.png}" type="image/png" />
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background-color: #b4c5e433;
+        }
+
+        :root {
+            --cor001: #b4c5e4;
+            --hcor001: #94a8ce;
+            --cor002: #c1121f;
+        }
+
+        .container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        .form-box {
+            background-color: white;
+            padding: 40px;
+            width: 400px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .form-box h1 {
+            margin-bottom: 10px;
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .form-box p {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 24px;
+        }
+
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 12px;
+            border: 1px solid #b4c5e4;
+            outline: none;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--cor001);
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: var(--hcor001);
+        }
+
+        .login-text {
+            font-size: 13px;
+            margin: 16px 0 8px;
+        }
+
+        .login-text a {
+            color: #7d97c3;
+            text-decoration: none;
+        }
+
+        .login-text a:hover {
+            text-decoration: underline;
+        }
+
+        small {
+            display: block;
+            font-size: 11px;
+            color: #333;
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        small a {
+            color: #0000ee;
+            text-decoration: none;
+        }
+
+        small a:hover {
+            text-decoration: underline;
+        }
+
+        .message {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            display: none;
+            text-align: center;
+        }
+
+        .error-message {
+            color: var(--cor002);
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .input-error {
+            border-color: var(--cor002) !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <form id="loginForm" class="form-box" method="post">
+            <h1>Acesse sua conta</h1>
+            <p>Continue sua jornada rumo à liberdade financeira.</p>
+
+            <div id="apiMessage" class="message"></div>
+
+            <input type="email" id="email" name="email" placeholder="Email" required />
+            <input type="password" id="senha" name="senha" placeholder="Digite sua senha" required />
+            <button type="submit">Acessar</button>
+
+            <p class="login-text">
+                Não tem uma conta? <a th:href="@{/cadastro}">Cadastre-se</a><br />
+                <a href="#">Esqueci minha senha</a>
+            </p>
+
+            <small>
+                Ao se cadastrar no Gestio, você concorda com nossas
+                <a href="#">Políticas de Privacidade</a> e
+                <a href="#">Termos de Uso</a>.
+            </small>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+            const apiMessage = document.getElementById('apiMessage');
+            apiMessage.style.display = 'none';
+            apiMessage.textContent = '';
+
+            const credentials = {
+                email: document.getElementById('email').value,
+                senha: document.getElementById('senha').value,
+            };
+
+            fetch('/gestioapi/usuarios/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(credentials),
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.json().then(errorData => {
+                            throw new Error(errorData.message || 'E-mail ou senha inválidos.');
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    sessionStorage.setItem('usuarioLogado', JSON.stringify(data));
+                    window.location.href = '/resumo';
+                })
+                .catch(error => {
+                    apiMessage.textContent = error.message;
+                    apiMessage.className = 'message error-message';
+                    apiMessage.style.display = 'block';
+                });
+        });
+    </script>
+</body>
+
+</html>

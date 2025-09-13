@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestio - Objetivos</title>
+    <link rel="shortcut icon" th:href="@{/assets/img/bGestio.png}" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" th:href="@{/assets/css/global.css}">
+    <style>
+        .secao-objetivos {
+			margin: 20px 32px 20px;
+			width: 100%;
+			height: fit-content;
+			background: #ffffff;
+			border: 1px solid #858585;
+			font-family: Arial, sans-serif;
+        }
+
+        .topo-objetivos {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            border-bottom: 1px solid #858585;
+        }
+
+        .topo-objetivos h2 {
+            margin: 0;
+            font-size: 18px;
+            color: #000000;
+        }
+
+        .header-topo {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .btn-nova {
+            background-color: #b4c5e4;
+            border: none;
+            color: #ffffff;
+            font-weight: bold;
+            width: 133px;
+            height: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all .2s ease;
+        }
+
+        .btn-nova:hover {
+            background-color: #94a8ce;
+        }
+
+        .conteudo>p {
+            font-size: 30px;
+            color: #000000;
+            text-align: center;
+        }
+
+        .nenhum-objetivo {
+            margin: 10px 0;
+        }
+
+        .container-cards {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-objetivo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #ccc;
+            padding: 14px 20px;
+            box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.05);
+            background-color: #fff;
+            height: 100px;
+        }
+
+        .info-principal {
+            flex: 2;
+            text-align: left;
+            height: 100%;
+        }
+
+        .titulo-objetivo {
+            margin: 0;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .descricao-objetivo {
+            font-size: 10px;
+            color: #757575;
+            font-weight: normal;
+            margin-top: 8px;
+        }
+
+        .info-datas {
+            flex: 1;
+            text-align: center;
+            font-size: 10px;
+        }
+
+        .info-valores {
+            flex: 2;
+            text-align: left;
+            font-size: 20px;
+        }
+
+        .info-valores strong {
+            font-size: 24px;
+        }
+
+        .info-datas p,
+        .info-valores p {
+            margin: 0.3rem 0;
+        }
+
+        .acoes-objetivo {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1px;
+        }
+
+        .botao-editar {
+            background-color: var(--cor001);
+            border: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 30px;
+            font-weight: bold;
+            font-size: 20px;
+            cursor: pointer;
+            color: white;
+            transition: all .2s ease;
+        }
+
+        .botao-editar:hover {
+            background-color: var(--hcor001);
+        }
+
+        .botao-excluir {
+            width: 100%;
+            background-color: white;
+            border: 1px solid #858585;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 30px;
+            font-weight: bold;
+            font-size: 20px;
+            cursor: pointer;
+            color: #858585;
+            transition: all .2s ease;
+        }
+
+        form .botao-excluir:hover {
+            background-color: #858585;
+            color: white;
+        }
+
+        /* Modal Overlay */
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.2);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.visivel {
+            display: flex;
+        }
+
+        .modal-content {
+            margin: auto;
+            background-color: #fff;
+            padding: 24px 20px;
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .titulo-form {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .botoes-tipo {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 32px 0;
+        }
+
+        .botao-tipo {
+            flex: 1;
+            height: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border: 1px solid #858585;
+            background-color: #fff;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            color: #858585;
+        }
+
+        input[type="radio"]:checked+.botao-tipo {
+            background-color: var(--cor001);
+            color: white;
+            border: 1px solid var(--cor001);
+        }
+
+        .label-input {
+            font-size: 12px;
+            color: var(--cor001);
+            margin-top: 1rem;
+            display: block;
+        }
+
+        .input-texto {
+            width: 100%;
+            padding: 0 10px;
+            margin-top: 0.3rem;
+            border: 1px solid var(--cor001);
+            background-color: white;
+            height: 30px;
+        }
+
+        /* === Linha dupla para data e categoria === */
+        .linha-dupla {
+            display: flex;
+            gap: 10px;
+            margin-top: 1rem;
+        }
+
+        .campo {
+            flex: 1;
+        }
+
+        /* === Botões de ação === */
+        .botoes-acoes {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            gap: 10px;
+            height: 30px;
+        }
+
+        .botao {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all .3s ease;
+        }
+
+        .salvar {
+            background-color: var(--cor001);
+            color: white;
+        }
+
+        .salvar:hover {
+            background-color: #94A8CE;
+        }
+
+        .cancelar {
+            background-color: white;
+            color: #858585;
+            border: 1px solid #858585;
+        }
+
+        .cancelar:hover {
+            background-color: #858585;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div> <img id="logo" th:src="@{/assets/img/bGestio.png}" alt="Logo" />
+            <h1>Gestio</h1>
+        </div>
+        <nav>
+            <th:block th:if="${carteiraSessao != null}"> <button id="btnCarteira"> <span
+                        th:text="${carteiraSessao.nome}"></span> <i class="fa fa-chevron-down" id="iconeCarteira"></i>
+                </button> </th:block>
+            <th:block th:if="${carteiraSessao == null}">
+                <p>Não há<br /><strong>CARTEIRA</strong></p>
+            </th:block>
+            <button id="btnMenu"><i class="fa-solid fa-bars"></i></button>
+            <img th:src="@{/assets/img/perfil-placeholder.png}" id="imgPerfil" alt="Perfil" />
+        </nav>
+        <div id="menu"> <a th:href="@{/perfil}"><button>Meu Perfil</button></a> <a
+                th:href="@{/configuracoes}"><button>Configurações</button></a> <a th:href="@{/assistente}"><button>Ia
+                    Assistente</button></a> <a th:href="@{/logout}"><button>Sair</button></a> </div>
+        <div id="carteira">
+            <div class="carteira-box">
+                <th:block th:if="${!#lists.isEmpty(carteiras)}">
+                    <div th:each="c : ${carteiras}" class="carteira-item" th:data-id="${c.id}"> <span
+                            th:text="${c.nome}"></span> <a th:href="@{'/editarcarteira/' + ${c.id}}" class="opcoes"
+                            onclick="event.stopPropagation();">⋮</a> </div>
+                </th:block>
+                <th:block th:if="${#lists.isEmpty(carteiras)}">
+                    <p>Sem carteiras.</p>
+                </th:block>
+                <button id="btnNovaCarteira" class="botao-add-carteira"> <i class="fa-solid fa-circle-plus"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="tela">
+            <aside class="navegacaoLateral">
+                <a th:href="@{/resumo}">Resumo</a>
+                <a th:href="@{/movimentacoes}">Movimentações</a>
+                <a th:href="@{/dividas}">Dívidas</a>
+                <a th:href="@{/investimentos}">Investimentos</a>
+                <a th:href="@{/objetivos}" class="active">Objetivos</a>
+                <a th:href="@{/assistente}">Assistente IA</a>
+            </aside>
+
+            <th:block th:if="${carteiraSessao == null}">
+                <section class="painel" style="width: 100%;">
+                    <p>Crie ou selecione uma carteira para gerenciar seus objetivos.</p>
+                    <a th:href="@{/criarcarteira}">
+                        <button>Criar uma carteira</button>
+                    </a>
+                </section>
+            </th:block>
+
+            <th:block th:if="${carteiraSessao != null}">
+                <section class="secao-objetivos">
+                    <div class="topo-objetivos">
+                        <h2>Meus Objetivos</h2>
+                        <button class="btn-nova" onclick="abrirModalObjetivo()">Novo Objetivo</button>
+                    </div>
+
+					<div id="modalObjetivo" class="modal-overlay">
+					    <div class="modal-content">
+					        <form th-action="@{/objetivos}" method="post" class="form-Objetivo">
+					            <input type="hidden" name="acao" value="criar" />
+					            
+					            <h2 class="titulo-form">Adicionar Objetivo</h2>
+
+					            <label for="nome" class="label-input">Nome do Objetivo</label>
+					            <input type="text" name="nome" id="nome" placeholder="Ex: Comprar carro, Viagem..." class="input-texto" required>
+
+					            <label for="descricao" class="label-input">Descrição (opcional)</label>
+					            <input type="text" name="descricao" id="descricao" placeholder="Detalhes do objetivo..." class="input-texto">
+
+					            <div class="linha-dupla">
+					                <div class="campo">
+					                    <label for="valorObjetivo" class="label-input">Valor do Objetivo</label>
+					                    <input type="number" step="0.01" name="valorObjetivo" id="valorObjetivo" class="input-texto" placeholder="R$ 00,00" required>
+					                </div>
+					                <div class="campo">
+					                    <label for="prazo" class="label-input">Prazo</label>
+					                    <input type="date" name="prazo" id="prazo" class="input-texto">
+					                </div>
+					            </div>
+
+					            <label for="status" class="label-input">Status</label>
+					            <select name="status" id="status" class="input-texto">
+					                <option value="EM_ANDAMENTO" selected>Em andamento</option>
+					                <option value="ATINGIDO">Atingido</option>
+					                <option value="VENCIDO">Vencido</option>
+					            </select>
+
+					            <div class="botoes-acoes">
+					                <button type="submit" class="botao salvar">Salvar</button>
+					                <button type="button" onclick="fecharModalObjetivo()" class="botao cancelar">Cancelar</button>
+					            </div>
+					        </form>
+					    </div>
+					</div>
+
+					<div id="modalEditarObjetivo" class="modal-overlay">
+					    <div class="modal-content">
+					        <form th:action="@{/objetivos}" method="post" class="form-Objetivo">
+					            <input type="hidden" name="acao" value="atualizar" />
+					            <input type="hidden" name="idObjetivo" id="editarIdObjetivo" />
+					            
+					            <h2 class="titulo-form">Editar Objetivo</h2>
+
+					            <label for="editarNome" class="label-input">Nome do Objetivo</label>
+					            <input type="text" name="nome" id="editarNome" placeholder="Ex: Viagem, Casa própria..." class="input-texto" required />
+
+					            <label for="editarDescricao" class="label-input">Descrição (opcional)</label>
+					            <input type="text" name="descricao" id="editarDescricao" placeholder="Detalhes do objetivo..." class="input-texto" />
+
+					            <div class="linha-dupla">
+					                <div class="campo">
+					                    <label for="editarValorObjetivo" class="label-input">Valor do Objetivo</label>
+					                    <input type="number" step="0.01" name="valorObjetivo" id="editarValorObjetivo" class="input-texto" placeholder="R$ 00,00" required />
+					                </div>
+					                <div class="campo">
+					                    <label for="editarValorAtual" class="label-input">Valor Atual</label>
+					                    <input type="number" step="0.01" name="valorAtual" id="editarValorAtual" class="input-texto" placeholder="R$ 00,00" required />
+					                </div>
+					            </div>
+
+					            <div class="linha-dupla">
+					                <div class="campo">
+					                    <label for="editarPrazo" class="label-input">Prazo</label>
+					                    <input type="date" name="prazo" id="editarPrazo" class="input-texto" />
+					                </div>
+					                <div class="campo">
+					                    <label for="editarStatus" class="label-input">Status</label>
+					                    <select name="status" id="editarStatus" class="input-texto">
+					                        <option value="EM_ANDAMENTO">Em andamento</option>
+					                        <option value="ATINGIDO">Atingido</option>
+					                        <option value="VENCIDO">Vencido</option>
+					                    </select>
+					                </div>
+					            </div>
+
+					            <div class="botoes-acoes">
+					                <button type="submit" class="botao salvar">Salvar</button>
+					                <button type="button" onclick="fecharModalEditarObjetivo()" class="botao cancelar">Cancelar</button>
+					            </div>
+					        </form>
+					    </div>
+					</div>
+
+					<div class="conteudo">
+					    <th:block th:if="${objetivos != null and not #lists.isEmpty(objetivos)}">
+					        <div class="container-cards">
+					            <div th:each="o : ${objetivos}" class="card-objetivo">
+					                <div class="info-principal">
+					                    <h3 class="titulo-objetivo" th:text="${o.nome}">Comprar Carro</h3>
+					                    <p class="descricao-objetivo" th:text="${o.descricao}">Juntar dinheiro para um HB20</p>
+					                </div>
+
+					                <div class="info-datas">
+					                    <p><strong>Data de criação</strong><br/>
+					                        <span th:text="${#temporals.format(o.dataCriacao, 'dd/MM/yyyy')}">01/01/2025</span>
+					                    </p>
+					                    <p><strong>Prazo</strong><br/>
+					                        <span th:text="${o.prazo != null ? #temporals.format(o.prazo, 'dd/MM/yyyy') : 'N/A'}">01/01/2026</span>
+					                    </p>
+					                </div>
+
+					                <div class="info-valores">
+					                    <p><strong>Meta:</strong> R$ <span th:text="${#numbers.formatDecimal(o.valorObjetivo, 1, 'POINT', 2, 'COMMA')}"></span></p>
+					                    <p><strong>Atual:</strong> R$ <span th:text="${#numbers.formatDecimal(o.valorAtual, 1, 'POINT', 2, 'COMMA')}"></span></p>
+					                </div>
+					                
+					                <div class="acoes-objetivo">
+					                    <button type="button" class="botao-editar" 
+					                            th:data-id="${o.id}"
+					                            th:data-nome="${o.nome}"
+					                            th:data-descricao="${o.descricao}"
+					                            th:data-valor-objetivo="${o.valorObjetivo}"
+					                            th:data-valor-atual="${o.valorAtual}"
+					                            th:data-prazo="${o.prazo != null ? #temporals.format(o.prazo, 'yyyy-MM-dd') : ''}"
+					                            th:data-status="${o.status}"
+					                            onclick="abrirModalEditarObjetivo(this)">
+					                        Editar
+					                    </button>
+					                    <form th:action="@{/objetivos/deletar}" method="post">
+					                        <input type="hidden" name="idObjetivo" th:value="${o.id}" />
+					                        <button type="submit" class="botao-excluir" onclick="return confirm('Tem certeza que deseja deletar este objetivo?')">Excluir</button>
+					                    </form>
+					                </div>
+					            </div>
+					        </div>
+					    </th:block>
+					    <th:block th:if="${objetivos == null or #lists.isEmpty(objetivos)}">
+					        <p class="nenhum-objetivo">Não há objetivos cadastrados.</p>
+					    </th:block>
+					</div>
+                </section>
+            </th:block>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Lógica dos Menus do Header (pode ser movida para um arquivo JS global)
+            const btnMenu = document.getElementById("btnMenu");
+            const imgPerfil = document.getElementById("imgPerfil");
+            const menu = document.getElementById("menu");
+
+            function toggleMenu(event) { event.stopPropagation(); menu.classList.toggle("aberto"); }
+            btnMenu.addEventListener("click", toggleMenu);
+            imgPerfil.addEventListener("click", toggleMenu);
+
+            const btnCarteira = document.getElementById("btnCarteira");
+            const modalCarteira = document.getElementById("carteira");
+            if (btnCarteira) {
+                btnCarteira.addEventListener("click", (event) => {
+                    event.stopPropagation();
+                    modalCarteira.style.display = modalCarteira.style.display === "block" ? "none" : "block";
+                });
+            }
+
+            const btnNovaCarteira = document.getElementById("btnNovaCarteira");
+            if (btnNovaCarteira) {
+                btnNovaCarteira.addEventListener("click", () => { window.location.href = '/criarcarteira'; });
+            }
+
+            document.addEventListener("click", (event) => {
+                if (menu.classList.contains("aberto") && !menu.contains(event.target) && !btnMenu.contains(event.target) && !imgPerfil.contains(event.target)) {
+                    menu.classList.remove("aberto");
+                }
+                if (modalCarteira && modalCarteira.style.display === "block" && !modalCarteira.contains(event.target) && !btnCarteira.contains(event.target)) {
+                    modalCarteira.style.display = "none";
+                }
+            });
+
+            // Lógica de seleção de carteira
+            const carteiraItems = document.querySelectorAll('#carteira .carteira-item');
+            carteiraItems.forEach(item => {
+                item.addEventListener('click', async () => {
+                    const carteiraId = item.dataset.id;
+                    if (!carteiraId) return;
+                    try {
+                        const response = await fetch(`/gestioapi/usuarios/selecionar-carteira/${carteiraId}`, { method: 'POST' });
+                        if (response.ok) { window.location.reload(); } else { alert('Não foi possível selecionar a carteira.'); }
+                    } catch (error) { alert('Erro de conexão.'); }
+                });
+            });
+
+            // Lógica para marcar link ativo na navegação
+            const path = window.location.pathname;
+            const navLinks = document.querySelectorAll('.navegacaoLateral a');
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').startsWith(path)) {
+                    link.classList.add('active');
+                }
+            });
+
+            // --- Funções específicas dos Modais de Objetivo ---
+            const modalCriar = document.getElementById('modalObjetivo');
+            const modalEditar = document.getElementById('modalEditarObjetivo');
+
+            window.abrirModalObjetivo = function () {
+                if (modalCriar) modalCriar.classList.add('visivel');
+            }
+            window.fecharModalObjetivo = function () {
+                if (modalCriar) modalCriar.classList.remove('visivel');
+            }
+
+            window.abrirModalEditarObjetivo = function (buttonElement) {
+                const data = buttonElement.dataset;
+                document.getElementById('editarIdObjetivo').value = data.id;
+                document.getElementById('editarNome').value = data.nome;
+                document.getElementById('editarDescricao').value = data.descricao;
+                document.getElementById('editarValorObjetivo').value = data.valorObjetivo;
+                document.getElementById('editarValorAtual').value = data.valorAtual;
+                document.getElementById('editarPrazo').value = data.prazo;
+                document.getElementById('editarStatus').value = data.status;
+                if (modalEditar) modalEditar.classList.add('visivel');
+            }
+            window.fecharModalEditarObjetivo = function () {
+                if (modalEditar) modalEditar.classList.remove('visivel');
+            }
+
+            // Fechar modais ao clicar no fundo
+            window.addEventListener('click', function (event) {
+                if (event.target == modalCriar) {
+                    fecharModalObjetivo();
+                }
+                if (event.target == modalEditar) {
+                    fecharModalEditarObjetivo();
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

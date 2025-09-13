@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar Carteira</title>
+    <link rel="shortcut icon" th:href="@{/assets/img/bGestio.png}" type="image/png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+      body {
+        margin: 0; padding: 0; font-family: Arial, sans-serif;
+        background-color: #b4c5e433;
+      }
+      :root {
+        --cor001: #b4c5e4;
+        --hcor001: #94A8CE;
+        --cor002: #C1121F;
+      }
+      .container {
+        display: flex; align-items: center; justify-content: center;
+        height: 100vh;
+      }
+      .form-box {
+        background-color: white; padding: 40px;
+        width: 400px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        text-align: center;
+      }
+      .form-box h1 {
+        margin-bottom: 20px; font-size: 24px; font-weight: bold;
+        color: black;
+      }
+      .form-group { text-align: left; margin-bottom: 16px; }
+      .form-group label {
+        display: block; font-size: 14px;
+        color: #555; margin-bottom: 6px;
+      }
+      .form-group input[type="text"] {
+        width: 100%; padding: 10px;
+        border: 1px solid var(--cor001);
+        font-size: 14px; box-sizing: border-box;
+        outline: none;
+      }
+      button {
+        width: 100%; padding: 12px;
+        background-color: var(--cor001);
+        color: white; font-weight: bold;
+        font-size: 16px; border: none;
+        cursor: pointer; margin-top: 10px;
+        transition: all .2s ease;
+      }
+      button:hover { background-color: var(--hcor001); }
+      .btn-excluir {
+        background-color: white;
+        border: 1px solid var(--cor002);
+        color: var(--cor002);
+      }
+      .btn-excluir:hover {
+        background-color: var(--cor002);
+        color: white;
+      }
+      .back-link {
+        display: block; text-align: center;
+        margin-top: 20px; font-size: 13px;
+      }
+      .back-link a { color: #7d97c3; text-decoration: none; }
+      .back-link a:hover { text-decoration: underline; }
+      #message { margin-top: 15px; font-weight: bold; }
+      .success { color: green; }
+      .error { color: red; }
+    </style>
+</head>
+<body>
+  <div class="container">
+    <div class="form-box" th:if="${carteira != null}" th:object="${carteira}">
+      <h1 th:text="'Editar ' + *{nome}">Editar Carteira</h1>
+      
+      <!-- Formulário de Edição -->
+      <div class="form-group">
+        <label for="novoNome">Nome da Carteira</label>
+        <!-- O ID da carteira é armazenado num atributo de dados -->
+        <input type="text" id="novoNome" name="novoNome" th:value="*{nome}" th:data-id="*{id}" required>
+      </div>
+      <button id="btnSalvar">Salvar Alterações</button>
+
+      <!-- Botão de Exclusão -->
+      <button id="btnExcluir" class="btn-excluir">Excluir Carteira</button>
+
+      <div id="message"></div>
+
+      <div class="back-link">
+        <a href="javascript:history.back()">← Voltar</a>
+      </div>
+    </div>
+    <div class="form-box" th:if="${carteira == null}">
+        <h1>Carteira não encontrada</h1>
+        <p>A carteira que você está tentando editar não foi encontrada.</p>
+         <div class="back-link">
+            <a th:href="@{/resumo}">← Voltar para o Resumo</a>
+        </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const btnSalvar = document.getElementById('btnSalvar');
+        const btnExcluir = document.getElementById('btnExcluir');
+        const inputNome = document.getElementById('novoNome');
+        const messageDiv = document.getElementById('message');
+
+        const carteiraId = inputNome.dataset.id;
+
+        // --- Lógica para Salvar (UPDATE) ---
+        btnSalvar.addEventListener('click', async () => {
+            const novoNome = inputNome.value;
+            if (!novoNome) {
+                messageDiv.textContent = 'O nome não pode estar vazio.';
+                messageDiv.className = 'error';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/gestioapi/carteiras/${carteiraId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nome: novoNome })
+                });
+
+                if (response.ok) {
+                    messageDiv.textContent = 'Carteira atualizada com sucesso!';
+                    messageDiv.className = 'success';
+                    setTimeout(() => window.location.href = '/resumo', 1500);
+                } else {
+                    const error = await response.json();
+                    messageDiv.textContent = `Erro: ${error.message || 'Não foi possível atualizar.'}`;
+                    messageDiv.className = 'error';
+                }
+            } catch (error) {
+                messageDiv.textContent = 'Erro de conexão ao salvar.';
+                messageDiv.className = 'error';
+            }
+        });
+
+        // --- Lógica para Excluir (DELETE) ---
+        btnExcluir.addEventListener('click', async () => {
+            if (confirm('Tem certeza que deseja excluir esta carteira? Esta ação não pode ser desfeita.')) {
+                try {
+                    const response = await fetch(`/gestioapi/carteiras/${carteiraId}`, {
+                        method: 'DELETE'
+                    });
+
+                    if (response.ok) {
+                        messageDiv.textContent = 'Carteira excluída com sucesso!';
+                        messageDiv.className = 'success';
+                        setTimeout(() => window.location.href = '/resumo', 1500);
+                    } else {
+                        const error = await response.json();
+                        messageDiv.textContent = `Erro: ${error.message || 'Não foi possível excluir.'}`;
+                        messageDiv.className = 'error';
+                    }
+                } catch (error) {
+                    messageDiv.textContent = 'Erro de conexão ao excluir.';
+                    messageDiv.className = 'error';
+                }
+            }
+        });
+    });
+  </script>
+</body>
+</html>

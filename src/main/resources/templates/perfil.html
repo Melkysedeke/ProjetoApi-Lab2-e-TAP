@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Meu Perfil</title>
+    <link rel="shortcut icon" th:href="@{/assets/img/bGestio.png}" type="image/png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+      body {
+        margin: 0; padding: 0; font-family: Arial, sans-serif;
+        background-color: #b4c5e433;
+      }
+      :root {
+        --cor001: #b4c5e4;
+        --hcor001: #94A8CE;
+        --cor002: #C1121F;
+      }
+      .container {
+        display: flex; align-items: center; justify-content: center;
+        min-height: 100vh; padding: 20px 0;
+      }
+      .form-box {
+        background-color: white; padding: 40px;
+        width: 450px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        text-align: center;
+      }
+      .form-box h1 {
+        margin-bottom: 20px; font-size: 24px; font-weight: bold;
+        color: black;
+      }
+      .form-group { text-align: left; margin-bottom: 16px; }
+      .form-group label {
+        display: block; font-size: 14px;
+        color: #555; margin-bottom: 6px; font-weight: bold;
+      }
+      .form-group input {
+        width: 100%; padding: 10px;
+        border: 1px solid var(--cor001);
+        font-size: 14px; box-sizing: border-box;
+        outline: none;
+      }
+       .form-group input[readonly] {
+        background-color: #f0f0f0;
+        cursor: not-allowed;
+      }
+      button {
+        width: 100%; padding: 12px;
+        background-color: var(--cor001);
+        color: white; font-weight: bold;
+        font-size: 16px; border: none;
+        cursor: pointer; margin-top: 10px;
+        transition: all .2s ease;
+      }
+      button:hover { background-color: var(--hcor001); }
+      
+      /* Estilo para o botão de deletar */
+      .btn-deletar {
+        background-color: white;
+        border: 1px solid var(--cor002);
+        color: var(--cor002);
+      }
+      .btn-deletar:hover {
+        background-color: var(--cor002);
+        color: white;
+      }
+
+      .back-link {
+        display: block; text-align: center;
+        margin-top: 20px; font-size: 13px;
+      }
+      .back-link a { color: #7d97c3; text-decoration: none; }
+      .back-link a:hover { text-decoration: underline; }
+      #message { margin-top: 15px; font-weight: bold; min-height: 20px; }
+      .success { color: green; }
+      .error { color: red; }
+    </style>
+</head>
+<body>
+  <div class="container">
+    <div class="form-box" th:if="${usuario != null}" th:object="${usuario}">
+      <h1>Meu Perfil</h1>
+      
+      <div class="form-group">
+        <label for="nome">Nome Completo</label>
+        <input type="text" id="nome" th:value="*{nome}" required>
+      </div>
+      <div class="form-group">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" th:value="*{email}" required>
+      </div>
+       <div class="form-group">
+        <label for="cpf">CPF</label>
+        <input type="text" id="cpf" th:value="*{cpf}" readonly>
+      </div>
+      <div class="form-group">
+        <label for="senha">Nova Senha (deixe em branco para não alterar)</label>
+        <input type="password" id="senha" placeholder="Digite a nova senha">
+      </div>
+
+      <button id="btnSalvar" th:data-id="*{id}">Salvar Alterações</button>
+      <button id="btnDeletar" class="btn-deletar">Deletar Conta</button>
+
+      <div id="message"></div>
+
+      <div class="back-link">
+        <a th:href="@{/resumo}">← Voltar para o Resumo</a>
+      </div>
+    </div>
+
+    <div class="form-box" th:if="${usuario == null}">
+        <h1>Utilizador não encontrado</h1>
+        <p>Não foi possível carregar os dados do perfil.</p>
+         <div class="back-link">
+            <a th:href="@{/login}">← Voltar para o Login</a>
+        </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const btnSalvar = document.getElementById('btnSalvar');
+        const btnDeletar = document.getElementById('btnDeletar'); // Botão de deletar
+        const messageDiv = document.getElementById('message');
+        const usuarioId = btnSalvar.dataset.id;
+
+        // --- Lógica para Salvar (UPDATE) ---
+        btnSalvar.addEventListener('click', async () => {
+            const nome = document.getElementById('nome').value;
+            const email = document.getElementById('email').value;
+            const senha = document.getElementById('senha').value;
+
+            if (!nome || !email) {
+                messageDiv.textContent = 'Nome e E-mail são obrigatórios.';
+                messageDiv.className = 'error';
+                return;
+            }
+
+            const payload = { nome, email };
+            if (senha) {
+                payload.senha = senha;
+            }
+
+            try {
+                const response = await fetch(`/gestioapi/usuarios/${usuarioId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    messageDiv.textContent = 'Perfil atualizado com sucesso!';
+                    messageDiv.className = 'success';
+                } else {
+                    const error = await response.json();
+                    messageDiv.textContent = `Erro: ${error.message || 'Não foi possível atualizar.'}`;
+                    messageDiv.className = 'error';
+                }
+            } catch (error) {
+                messageDiv.textContent = 'Erro de conexão ao salvar.';
+                messageDiv.className = 'error';
+            }
+        });
+
+        // --- Lógica para Deletar (DELETE) ---
+        btnDeletar.addEventListener('click', async () => {
+            if (confirm('Tem certeza que deseja deletar sua conta? Esta ação é irreversível.')) {
+                try {
+                    const response = await fetch(`/gestioapi/usuarios/${usuarioId}`, {
+                        method: 'DELETE'
+                    });
+
+                    if (response.ok) {
+                        alert('Conta deletada com sucesso.');
+                        window.location.href = '/login'; // Redireciona para o login
+                    } else {
+                        const error = await response.json();
+                        messageDiv.textContent = `Erro: ${error.message || 'Não foi possível deletar a conta.'}`;
+                        messageDiv.className = 'error';
+                    }
+                } catch (error) {
+                    messageDiv.textContent = 'Erro de conexão ao deletar a conta.';
+                    messageDiv.className = 'error';
+                }
+            }
+        });
+    });
+  </script>
+</body>
+</html>
